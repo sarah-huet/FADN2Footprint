@@ -13,7 +13,8 @@ f_pseudoherd_sheep(object, overwrite = FALSE)
 \item{overwrite}{logical, force recomputation}
 }
 \value{
-A list with rearing parameters and the pseudo herd (in number of heads)
+A list with rearing parameters and a pseudo-herd tibble containing
+equilibrium animal numbers for milk and meat activities (in heads).
 }
 \description{
 Function to estimate off-farm animals of the sheep herd based on FADN data

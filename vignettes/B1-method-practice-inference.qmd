@@ -496,10 +496,7 @@ neglect flows between categories.
 To estimate the herd structure, we reproduce rearing processes with
 livestock categories of cattle, swine and poultry that we classify in
 three rearing stage: juveniles, fattening, or breeders
-(@fig-herd-flows). Note that we consider only FADN livestock categories
-for which we have a least one animal in the EU over 20XX-20XX (which
-excludes XX lister les catégories exclues sauf si elles sont trop
-nombreuses, le cas échéant, donner 2 exemples).
+(@fig-herd-flows).
 
 ::: {#fig-herd-flows}
 ![Cattle](FADN_prod_flow_cattle.png) ![Swine](FADN_prod_flow_swine.png)
@@ -526,9 +523,8 @@ converted to animal numbers using the conversion coefficient otherwise.
 #### Estimation of flows \label{sec:estimation_of_flows}
 
 While flows between categories are unknown, outflows of the last rearing
-stages (e.g., LCOWDAIR, LBOV2) correspond to $F^{out} = Q^{sales}$ XX
-sold ou sales, il faut choisir et rester cohérent sur le nom de variable
-XX and serve as basis to calculate other flows, by tracing back flows
+stages (e.g., LCOWDAIR, LBOV2) correspond to $F^{out} = Q^{sold}$ 
+and serve as basis to calculate other flows, by tracing back flows
 upward the rearing process (@fig-herd-flows). Hence, using outflows of
 the last rearing stage as well as quantities registered in the FADN for
 each livestock category (i.e., average, opening, closing, purchases, and
@@ -544,7 +540,7 @@ $$
 $$ {#eq-delta_stock}
 
 $$
-F_{l-1}^{out} = Q_{l-1}^{sales} + \sum_{k \in L} (\max(0, F_{k}^{in} - Q_{k}^{purchases}))
+F_{l-1}^{out} = Q_{l-1}^{sold} + \sum_{k \in L} (\max(0, F_{k}^{in} - Q_{k}^{purchases}))
 $$ {#eq-Fout}
 
 where $F$ are flows $in$ or $out$ the considered livestock category $l$
@@ -584,7 +580,9 @@ For cattle, we also estimate the average age at first calving which,
 thanks to our artefactual assumption that all heifers go through the
 LHEIFBRE category, is simplified to:
 
-$$ age\_at\_first\_caliving = 1 + t_{LBOV1\_2F} + t_{LHEIFBRE} $$
+$$
+ \text{age_at_first_calving} = \frac{(1 + t_{LBOV1\_2F}) \cdot \bar{Q}_{LBOV1\_2F} + (2 + t_{LHEIFBRE}) \cdot \bar{Q}_{LHEIFBRE}}{\bar{Q}_{LBOV1\_2F} + \bar{Q}_{LHEIFBRE}}
+$$
 
 In some farms, some livestock categories have zero quantity (e.g., a pig
 fattener without piglets and sows), preventing the estimation of
@@ -643,7 +641,7 @@ below two y.o. are not (@fig-herd-flows). In such mixed category, only
 the number of animals sold are differentiated between sales for
 slaughtering and those for rearing. We consider that sales for rearing
 are for breeding purposes and that sales for slaughter are fattened
-animals (i.e., $Q_{B}^{sales}$ and $Q_{F}^{sales}$, respectively; see
+animals (i.e., $Q_{B}^{sold}$ and $Q_{F}^{sold}$, respectively; see
 section Animal products). For other numbers (i.e., observed, average,
 opening, closing, and purchases) in these mixed categories, we
 distinguish animals going to be fattened from those going to be breeders
@@ -656,12 +654,12 @@ is the remaining outflow from LBOV1_2F.
 
 $$
 \begin{aligned}
-F_{f,l}^{out} &= Q_{l,\mathrm{slaughter}}^{sales}
+F_{f,l}^{out} &= Q_{l,\mathrm{slaughter}}^{sold}
   + F_{f}^{in} - Q_{f}^{purchases} \\
 F_{b,l}^{out} &= F_{fb,l}^{out} - F_{f,l}^{out} \\
 \bar{Q}_{f,l} &= \bar{Q}_{l} \cdot
   \frac{F_{f,l}^{out}}{F_{f,l}^{out} + F_{b,l}^{out}} \\
-\bar{Q}_{B,l} &= \bar{Q}_{l} \cdot
+\bar{Q}_{b,l} &= \bar{Q}_{l} \cdot
   \frac{F_{b,l}^{out}}{F_{f,l}^{out} + F_{b,l}^{out}}
 \end{aligned}
 $$ {#eq-mixed_cat}
@@ -781,7 +779,7 @@ sustain the herd, because our subdivision procedure between milk and
 meat has already allocated excess juveniles or fattening animals to the
 meat activity. The pseudo-herd equilibrium quantities
 ($\widehat{Q}_{l,\;milk}$, `f_pseudoherd_cattle()`) are therefore
-computed downward from dairy cows, with the very same equations than for
+computed upward from dairy cows, with the very same equations than for
 restraining activities but **without** the cap on observed number of
 animals (@sec-restrain-cattle):
 
@@ -801,13 +799,12 @@ For cattle involved in the meat activity, juveniles can either move
 downwards to another rearing stage or be slaughtered as veal. Estimated
 equilibrium fattening quantities involving the juvenile stage are
 therefore adjusted by the ratio of calves destined rearing to total
-juvenile outflow, $(1-Q_{LBOV1}^{slaughtering}) / F_{LBOV1}^{out}$, when
+juvenile outflow, $(Q_{LBOV1}^{rearing}) / F_{LBOV1}^{out}$, when
 juvenile outflow is positive (@tbl-pseudoherd_eq). Where
-$Q_{LBOV1}^{slaughtering}$ is not specified, it is obtained by applying
-the average fraction $Q_{LBOV1}^{slaughtering}/Q_{LBOV1}^{sold}$ at
+$Q_{LBOV1}^{rearing}$ is not specified, it is obtained by applying
+the average fraction $Q_{LBOV1}^{rearing}/Q_{LBOV1}^{sold}$ at
 NUTS2 level (or at EU level if fewer than 15 farms at NUTS2) to the
-observed farm-level $Q_{LBOV1}^{sold}$. XX tableau ci-dessous n'a pas
-été mis à jourXX
+observed farm-level $Q_{LBOV1}^{sold}$.
 
 ::: {#tbl-pseudoherd_eq}
 ```{r tbl-pseudoherd_eq, echo=FALSE, message=FALSE, warning=FALSE}
@@ -824,17 +821,17 @@ allocation_data <- data.frame(
     ),
     col_j = c(
         "—",
-        "$$t_j \\cdot \\left(\\frac{\\bar{Q}_{f}}{t_f}\\right)$$",
+        "$$t_j \\cdot \\left(\\frac{\\bar{Q}_{f}}{t_f}\\right) \\cdot \\left(\\frac{1}{adj_{\\text{veal}}}\\right)$$",
         "$$t_j \\cdot \\bar{Q}_{b} \\cdot \\text{Offsprings}$$"
     ),
     col_f = c(
-        "$$t_f \\cdot \\left(\\frac{\\bar{Q}_{j}}{t_j}\\right)$$",
+        "$$t_f \\cdot \\left(\\frac{\\bar{Q}_{j}}{t_j}\\right) \\cdot adj_{\\text{veal}}$$",
         "—",
-        "$$t_f \\cdot \\bar{Q}_{b} \\cdot \\text{Offsprings}$$"
+        "$$t_f \\cdot \\bar{Q}_{b} \\cdot \\text{Offsprings} \\cdot adj_{\\text{veal}}$$"
     ),
     col_b = c(
-        "$$\\frac{\\bar{Q}_{j}}{t_j} \\cdot \\frac{1}{\\text{Offsprings}} - Q_{LCOWDAIR}$$",
-        "$$\\frac{\\bar{Q}_{f}}{t_f} \\cdot \\frac{1}{\\text{Offsprings}}$$",
+        "$$ \\left( \\frac{\\bar{Q}_{j, meat}}{t_{j, meat}} + \\frac{\\bar{Q}_{j, milk}}{t_{j,milk}}}  \\right) \\cdot \\frac{1}{\\text{Offsprings}} - Q_{LCOWDAIR}$$",
+        "$$\\left( \\frac{\\bar{Q}_{f, meat}}{t_{f, meat}} + \\frac{\\bar{Q}_{f, milk}}{t_{f,milk}}}  \\right) \\cdot \\frac{1}{\\text{Offsprings}}  - Q_{LCOWDAIR}$$",
         "—"
     ),
     stringsAsFactors = FALSE
@@ -898,12 +895,8 @@ allocation_data |>
     ) |>
     # Footnotes
     tab_footnote(
-        footnote  = md("For cattle, equilibrium fattening quantities estimated from juveniles or breeders are multiplied by the ratio of calves not sold for slaughter to total juvenile outflow: $\\frac{(F_{LBOV1}^{out} - Q_{LBOV1}^{slaughter})}{F_{LBOV1}^{out}}$, when juvenile outflow is positive."),
-        locations = cells_body(columns = col_f, rows = c(1, 3))
-    ) |>
-    tab_footnote(
-        footnote = md("For cattle, subtract observed dairy cows ($Q_{LCOWDAIR}$) from breeder equilibrium estimated from juveniles because dairy cows are included in the breeder quantity."),
-        locations = cells_body(columns = col_b, rows = 1)
+        footnote  = md("$\\text{adj_veal} = \\frac{Q_{LBOV1}^{rearing}}{F_{LBOV1}^{out}}$, if species is bovine and $F_{LBOV1}^{out} > 0$, and 1 otherwise."),
+        locations = cells_body(columns = c(col_j, col_f), rows = c(c(2), c(1, 3)))
     ) |>
     tab_source_note(
         source_note = md(
@@ -960,28 +953,22 @@ attributed to meat production.
 For breeders, where a given animal cannot go through different
 categories, the stage-level residence time $t_s$ is trivially the
 weighted average of the residence times of its categories. For fattening
-bovine however, the rearing stage is decomposed into its five possible
+bovine however, the rearing stage is decomposed into its four possible
 pathways
-(`LBOV1_2F -> slaughter, LBOV1_2F -> LHEIFFAT -> slaughter,  LBOV1_2M -> slaughter, LBOV1_2M -> LBOV2 -> slaughter, and LBOV1_2F -> LHEIFBRE_{meat}`)
-XX puisque les fattening incluent les futurs breedersXX. The stage-level
+(`LBOV1_2F -> slaughter, LBOV1_2F -> LHEIFFAT -> slaughter,  LBOV1_2M -> slaughter, LBOV1_2M -> LBOV2 -> slaughter`). The stage-level
 residence time $t_s$ is then the weighted average residence time per
 pathway (`f_pseudoherd_cattle()`, variables `Qobs_j`, `Qobs_f`,
 `Qobs_b`, `rt_j`, `rt_f`).
 
-\$\$
+$$
 
-t_f = (t\_{LBOV1_2M}\^{slaughter} *Q\^{slaughter}{LBOV1_2M}* \newline +
-(1 + t{LBOV2}) (F\^{out}*{LBOV1_2M} - Q\^{slaughter}*{LBOV1_2M})
-\newline
+\displaystyle t_f = (t_{LBOV1\_2M}^{slaughter} * Q^{slaughter}_{LBOV1\_2M}
+\newline + (1 + t_{LBOV2}) * (F^{out}_{LBOV1\_2M} - Q^{slaughter}_{LBOV1\_2M})
+\newline + t_{LBOV1\_2F\_fattening}^{slaughter} * Q^{slaughter}_{LBOV1\_2F}
+\newline + (1 + t_{LHEIFFAT}) * (F^{out}_{LBOV1\_2F\_fattening} - Q^{slaughter}_{LBOV1\_2F}) )
+\newline / (F^{out}_{LBOV1\_2M} + F^{out}_{LBOV1\_2F})
 
-- t\_{LBOV1_2F_fattening}\^{slaughter} \* Q\^{slaughter}\_{LBOV1_2F}
-  \newline
-- (1 + t\_{LHEIFFAT}) \* (F\^{out}*{LBOV1_2F_fattening} -
-  Q\^{slaughter}*{LBOV1_2F}) \newline
-- t\_{LBOV1_2F_breeding}\*F\^{out}*{LBOV1_2F_breeding})/
-  (F\^{out}*{LBOV1_2M} + F\^{out}\_{LBOV1_2F})
-
-\$\$
+$$
 
 where $t_f$ is the stage-level residence time for fattening bovine,
 $t_{LBOV1\_2M}^{slaughter}$ is the residence time for the pathway
@@ -990,8 +977,7 @@ pathway `LBOV1_2M -> LBOV2 -> slaughter`,
 $t_{LBOV1\_2F\_fattening}^{slaughter}$ is the residence time for the
 pathway `LBOV1_2F -> slaughter`, $1 + t_{LHEIFFAT}$ is the residence
 time for the pathway `LBOV1_2F -> LHEIFFAT -> slaughter`,
-t\_{LBOV1_2F_breeding} is the residence time for the pathway
-`LBOV1_2F -> LHEIFBRE_{meat}`, $Q^{slaughter}_{LBOV1\_2M}$ is the
+$Q^{slaughter}_{LBOV1\_2M}$ is the
 observed quantity of `LBOV1_2M` animals sold directly for slaughter,
 $Q^{slaughter}_{LBOV1\_2F}$ is the observed quantity of `LBOV1_2F`
 animals sold directly for slaughter, $F^{out}_{LBOV1\_2M}$ is the total
@@ -1033,14 +1019,12 @@ cattle meat activity, with the juvenile stage ($j$) being the single
 category `LPIGLET`, the fattening stage ($f$) being the single category
 `LPIGFAT`, and the breeder stage ($b$) including `LSOWBRE` and
 `LPIGOTH`; all animals in `LPIGOTH`, which includes both male breeders
-and cull sows, are assumed to be male breeders XX d'après ton schéma,
-c'est ça. Sinon, je comprends ni ce que tu voulais dire, ni ce que tu
-faisXX.
+and cull sows, are assumed to be male breeders.
 
 **Poultry.**
 
 For poultry, we consider breeders of broilers and juveniles of laying
-hens as negligible. There is therfore a single rearing stage, and no
+hens as negligible. There is therefore a single rearing stage, and no
 need to estimate equilibrium quantities.
 
 #### Redistribution across livestock categories
@@ -1063,11 +1047,6 @@ $$\widehat{Q}_{l,\;meat} = \bar{Q}_{l,\;meat} + (\widehat{Q}_{s} - \bar{Q}_{s}) 
 
 This redistribution was preferred to one based on farm-level shares
 because sold calves may go to any farm in the country.
-
-XX Je comprends pas. Le para ci-dessous n'a pas lieu d'être puisque 1)
-LBOV1_2F fait partie des "fattening" (y compris la fraction destinée à
-devenir breeder) et 2) l'équation ci-dessus gère déjà la réallocation
-des fattening.XX
 
 #### Pseudo-herd feed and associated practices
 

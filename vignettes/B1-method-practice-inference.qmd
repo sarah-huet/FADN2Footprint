@@ -760,7 +760,7 @@ based on the actual stock in each rearing stage (i.e., juveniles ,
 fattening or breeders), and the rearing parameters already estimated
 (@sec-method-practices-rearing-param).
 
-Equilibrium values estimated based on fattening quantities can only be
+xxEquilibrium values estimated based on fattening quantities can only be
 estimated by going upwards (i.e. how many calves are necessary to
 sustain this number of fattening animals?), because the fattening stage
 is a "dead-end" without downward stages. For the same reason,
@@ -770,7 +770,7 @@ juveniles or vice-versa, we could in principle go both ways. We choose
 the way with the fewest number of parameters, that is in both cases
 using the number of offspring per breeder and per year (upwards when
 estimating breeders based on juveniles, and downwards when estimating
-juveniles based on breeders).
+juveniles based on breeders).xx
 
 ### Cattle {#sec-pseudoherd-cattle}
 
@@ -794,6 +794,13 @@ additional animals constitute the off-farm part of the dairy
 pseudo-herd.
 
 **Cattle meat activity.**
+
+For the meat pseudo-herd, the juvenile stage comprises `LBOV1`; the
+fattening stage comprises `LBOV1_2M`, `LBOV2`, `LHEIFFAT`, `LHEIFBRE`,
+and both pathway shares of `LBOV1_2F`. Only cows that have calved
+(`LCOWOTH` and `LCOWDAIR`) are breeders. Dairy cows provide offspring
+for the meat herd, while any additional breeders are allocated to
+`LCOWOTH`. The offspring rate is calculated per cow that has calved.
 
 For cattle involved in the meat activity, juveniles can either move
 downwards to another rearing stage or be slaughtered as veal. Estimated
@@ -830,8 +837,8 @@ allocation_data <- data.frame(
         "$$t_f \\cdot \\bar{Q}_{b} \\cdot \\text{Offsprings} \\cdot adj_{\\text{veal}}$$"
     ),
     col_b = c(
-        "$$ \\left( \\frac{\\bar{Q}_{j, meat}}{t_{j, meat}} + \\frac{\\bar{Q}_{j, milk}}{t_{j,milk}}}  \\right) \\cdot \\frac{1}{\\text{Offsprings}} - Q_{LCOWDAIR}$$",
-        "$$\\left( \\frac{\\bar{Q}_{f, meat}}{t_{f, meat}} + \\frac{\\bar{Q}_{f, milk}}{t_{f,milk}}}  \\right) \\cdot \\frac{1}{\\text{Offsprings}}  - Q_{LCOWDAIR}$$",
+        "$$ \\left( \\frac{\\bar{Q}_{j, meat}}{t_{j, meat}} + \\frac{\\bar{Q}_{j, milk}}{t_{j,milk}} \\right) \\cdot \\frac{1}{\\text{Offsprings}}$$",
+        "$$\\left( \\frac{\\bar{Q}_{f, meat}}{t_{f, meat}} + \\frac{\\bar{Q}_{f, milk}}{t_{f,milk}} \\right) \\cdot \\frac{1}{\\text{Offsprings}}$$",
         "—"
     ),
     stringsAsFactors = FALSE
@@ -935,7 +942,9 @@ rearing parameters (i.e., times and offspring number) depending on the
 rearing stage (i.e., juveniles, fattening or breeders). NB : the
 "fattening" stage includes all animals of intermediate age,
 notwithstanding whether they will ultimately be slaughtered for meat or
-reach the next stage as breeders.
+reach the next stage as breeders. For cattle, $\bar{Q}_b$ and
+$\widehat{Q}_b$ include observed dairy cows; only the gap above the
+observed total is allocated to additional suckler cows.
 :::
 
 For each rearing stage $s$ containing several livestock categories
@@ -953,9 +962,9 @@ attributed to meat production.
 For breeders, where a given animal cannot go through different
 categories, the stage-level residence time $t_s$ is trivially the
 weighted average of the residence times of its categories. For fattening
-bovine however, the rearing stage is decomposed into its four possible
+bovine however, the rearing stage is decomposed into its five possible
 pathways
-(`LBOV1_2F -> slaughter, LBOV1_2F -> LHEIFFAT -> slaughter,  LBOV1_2M -> slaughter, LBOV1_2M -> LBOV2 -> slaughter`). The stage-level
+(` LBOV1_2M -> slaughter, LBOV1_2M -> LBOV2 -> slaughter, LBOV1_2F -> slaughter, LBOV1_2F -> LHEIFFAT -> slaughter, LBOV1_2F -> LHEIFBRE -> breeder`). The stage-level
 residence time $t_s$ is then the weighted average residence time per
 pathway (`f_pseudoherd_cattle()`, variables `Qobs_j`, `Qobs_f`,
 `Qobs_b`, `rt_j`, `rt_f`).
@@ -965,7 +974,8 @@ $$
 \displaystyle t_f = (t_{LBOV1\_2M}^{slaughter} * Q^{slaughter}_{LBOV1\_2M}
 \newline + (1 + t_{LBOV2}) * (F^{out}_{LBOV1\_2M} - Q^{slaughter}_{LBOV1\_2M})
 \newline + t_{LBOV1\_2F\_fattening}^{slaughter} * Q^{slaughter}_{LBOV1\_2F}
-\newline + (1 + t_{LHEIFFAT}) * (F^{out}_{LBOV1\_2F\_fattening} - Q^{slaughter}_{LBOV1\_2F}) )
+\newline + (1 + t_{LHEIFFAT}) * (F^{out}_{LBOV1\_2F\_fattening} - Q^{slaughter}_{LBOV1\_2F})
+\newline + (1 + t_{LHEIFBRE}) * F^{out}_{LBOV1\_2F\_breeding} )
 \newline / (F^{out}_{LBOV1\_2M} + F^{out}_{LBOV1\_2F})
 
 $$
@@ -977,6 +987,8 @@ pathway `LBOV1_2M -> LBOV2 -> slaughter`,
 $t_{LBOV1\_2F\_fattening}^{slaughter}$ is the residence time for the
 pathway `LBOV1_2F -> slaughter`, $1 + t_{LHEIFFAT}$ is the residence
 time for the pathway `LBOV1_2F -> LHEIFFAT -> slaughter`,
+$1 + t_{LHEIFBRE}$ is the residence time for the pathway
+`LBOV1_2F -> LHEIFBRE -> breeder`,
 $Q^{slaughter}_{LBOV1\_2M}$ is the
 observed quantity of `LBOV1_2M` animals sold directly for slaughter,
 $Q^{slaughter}_{LBOV1\_2F}$ is the observed quantity of `LBOV1_2F`
@@ -1046,7 +1058,9 @@ $$share_{l} = \frac{\sum_{\text{farms}} \bar{Q}_{l} \cdot SYS02}{\sum_{\text{far
 $$\widehat{Q}_{l,\;meat} = \bar{Q}_{l,\;meat} + (\widehat{Q}_{s} - \bar{Q}_{s}) \cdot share_{l}$$ {#eq-redistrib-category}
 
 This redistribution was preferred to one based on farm-level shares
-because sold calves may go to any farm in the country.
+because sold calves may go to any farm in the country. For cattle
+breeders, the entire gap is allocated to `LCOWOTH`, even if no suckler
+cows are observed in the country sample.
 
 #### Pseudo-herd feed and associated practices
 

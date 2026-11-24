@@ -5,7 +5,7 @@
 \alias{data_extra}
 \title{Extra reference tables and parameters used by FADN2Footprint}
 \format{
-A named list of 15 tibbles:
+A named list of reference tables:
 \describe{
 \item{\code{country_names}}{
 A data frame mapping various country codes.}
@@ -68,8 +68,14 @@ INRAE-PSAE. \doi{10.17180/nxw3-3537}
 }
 
 \item{\code{feed_table_all_as_DM}}{
-Feed nutritional composition table expressed on a dry matter (DM) basis, used to
-build feed intake and allocation keys.
+Feed nutritional composition table expressed on a dry matter (DM) basis.
+Source: Tran, G. (2002). \emph{Tables of composition and nutritional values of feed materials}.
+INRA/CIRAD/AFZ.
+}
+
+\item{\code{feed_table_all_as_fed}}{
+Feed nutritional composition table on an as-fed basis, including dry
+matter percentage. Used for feed and crop-residue calculations.
 Source: Tran, G. (2002). \emph{Tables of composition and nutritional values of feed materials}.
 INRA/CIRAD/AFZ.
 }
@@ -101,7 +107,7 @@ IPCC Guidelines for National Greenhouse Gas Inventories, Vol. 4 (AFOLU)}; and IP
 }
 }
 \source{
-Built from \code{inst/ext_data/data_extra_FADN.xlsx} (package internal file), according to:
+Built from \code{inst/ext_data/data_extra_*.csv}, according to:
 \itemize{
 \item \strong{French_FQS}: Corre, T., et al., 2023. Méthode de sirétisation ODR.
 \item \strong{BVIAS_var_constant, BVIAS_var_weight}: Huet, S., Diallo, A., Regolo, J., Ihasusta, A., Arnaud, L., Bellassen, V., 2025. Estimating Biodiversity Impact from Agricultural Statistics: An Application to Food Quality Schemes in France. \doi{10.2139/ssrn.5217233}.
@@ -109,7 +115,7 @@ Built from \code{inst/ext_data/data_extra_FADN.xlsx} (package internal file), ac
 \item \strong{yield_SAA_Agreste_2020}: Agreste, 2020. Statistique agricole annuelle (SAA).
 \item \strong{Sailley_2021_feed_flows}: Sailley, M., et al., 2021. Quantifier et segmenter les flux de matières premières utilisées en France par l’alimentation animale. INRAE Productions Animales. \doi{10.20870/productions-animales.2021.34.4.5396}.
 \item \strong{AROPAJ_France}: Jayet, P.-A., et al., 2023. The European agro-economic model AROPAj (report). INRAE-PSAE. \doi{10.17180/nxw3-3537}.
-\item \strong{feed_table_all_as_DM}: Tran, G., 2002. Tables of composition and nutritional values of feed materials INRA CIRAD AFZ.
+\item \strong{feed_table_all_as_DM, feed_table_all_as_fed}: Tran, G., 2002. Tables of composition and nutritional values of feed materials INRA CIRAD AFZ.
 \item \strong{IPCC_default_values}: Gavrilova, O., et al., 2019. Chapter 10: Emissions from livestock and manure management. In: 2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 4: AFOLU. and Hergoualc’h, K., et al., 2019. Chapter 11: N2O emissions from managed soils, and CO2 emissions from lime and urea application. In: 2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 4: AFOLU.
 }
 
@@ -131,8 +137,7 @@ data_extra
 \details{
 This dataset is intended for internal package use (lookups/parameters). Its structure
 may evolve as mappings and parameter sources are extended.
-The object is built from the Excel workbook
-\code{inst/ext_data/data_extra_FADN.xlsx} (one sheet per list element).
+The object is built from the CSV files in \code{inst/ext_data}.
 }
 \examples{
 # Inspect available tables

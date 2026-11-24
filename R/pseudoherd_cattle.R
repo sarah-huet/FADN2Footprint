@@ -25,9 +25,9 @@
 #'   dairy herd are then derived from the dairy cow turnover rate and the
 #'   respective category turnover rates.
 #' - **Meat**: on-farm animals are aggregated into three rearing stages —
-#'   juveniles (LBOV1), fattening (LBOV1_2M, LBOV2, LHEIFFAT, and the
-#'   fattening share of LBOV1_2F) and breeders (LHEIFBRE, LCOWOTH, LBOV1_2F
-#'   breeders share, plus LCOWDAIR as a source of offspring). Missing
+#'   juveniles (LBOV1), fattening (LBOV1_2M, LBOV2, LHEIFFAT, LHEIFBRE
+#'   and both shares of LBOV1_2F), and cows that have calved (LCOWOTH
+#'   and LCOWDAIR) as breeders. Missing
 #'   turnover rates and offspring rates are replaced by NUTS2 reference
 #'   medians, falling back to overall medians and clipped at reference
 #'   thresholds. The rearing stage with the highest observed-to-equilibrium
@@ -37,8 +37,7 @@
 #'   juveniles (LBOV1_SSN). These stage-level equilibrium numbers are then
 #'   redistributed across individual livestock categories in proportion to
 #'   their observed country-level share within each stage (share_Qobs),
-#'   with mixed categories (LBOV1_2F) split between their fattening and
-#'   breeding shares.
+#'   with both shares of LBOV1_2F allocated to the fattening stage.
 #'
 #' @param object An S4 object of class "FADN2Footprint" prepared by the
 #'   package workflow. The function expects the object to provide:
@@ -219,6 +218,17 @@ f_pseudoherd_cattle <- function(object,
     }
   }
 
+  # Milk renewal can consume more heifers than the estimated breeding share.
+  # Keep the two meat pathway counts consistent with the physical category.
+  herd_cattle_meat <- herd_cattle_meat |>
+    dplyr::mutate(
+      LBOV1_2F_fattening_Qobs_meat = pmin(
+        LBOV1_2F_fattening_Qobs_meat, LBOV1_2F_Qobs_meat
+      ),
+      LBOV1_2F_breeders_Qobs_meat =
+        LBOV1_2F_Qobs_meat - LBOV1_2F_fattening_Qobs_meat
+    )
+
   # View(herd_cattle_meat |> summarise(across(everything(), ~sum(is.finite(.x)))) |> tidyr::pivot_longer(cols = everything()))
   # View(herd_cattle_meat |> tidyr::pivot_longer(cols = -c(ID,YEAR,NUTS2)) |> dplyr::filter(value >0))
 
@@ -241,7 +251,9 @@ f_pseudoherd_cattle <- function(object,
       Qobs_f = LBOV1_2M_Qobs_meat +
         LBOV2_Qobs_meat +
         LBOV1_2F_fattening_Qobs_meat +
-        LHEIFFAT_Qobs_meat,
+        LBOV1_2F_breeders_Qobs_meat +
+        LHEIFFAT_Qobs_meat +
+        LHEIFBRE_Qobs_meat,
       ## LBOV1_2M & LBOV1_2F have at least 1 y.o., LBOV2 & LHEIFFAT have at least 2 y.o.
       # rt_f = ((rt_LBOV1_2M) *
       #  LBOV1_2M_Qobs_meat +
@@ -271,22 +283,26 @@ f_pseudoherd_cattle <- function(object,
       #  (rt_LHEIFFAT) * LHEIFFAT_Qobs_meat) /
       #  Qobs_f,
       rt_f = ((rt_LBOV1_2M_slaughter) *
-        (LBOV1_2M_SSN / (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
+        (LBOV1_2M_SSN / (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
         (1 + rt_LBOV2) *
           (((LBOV1_2M_Fout - LBOV1_2M_SSN)) /
-            (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
+            (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
         (rt_LBOV1_2F_fattening_slaughter) *
-          (LBOV1_2F_SSN / (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
+          (LBOV1_2F_SSN / (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
         (1 + rt_LHEIFFAT) *
           (((LBOV1_2F_fattening_Fout - LBOV1_2F_SSN)) /
-            (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout))),
+            (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
+        # Replacement heifers remain in this stage until their first calving.
+        (1 + rt_LHEIFBRE) *
+          (LBOV1_2F_breeders_Fout / (LBOV1_2M_Fout + LBOV1_2F_Fout))),
       check_rt_f_coef = round(
-        (LBOV1_2M_SSN / (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
+        (LBOV1_2M_SSN / (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
           (((LBOV1_2M_Fout - LBOV1_2M_SSN)) /
-            (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
-          (LBOV1_2F_SSN / (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
+            (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
+          (LBOV1_2F_SSN / (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
           (((LBOV1_2F_fattening_Fout - LBOV1_2F_SSN)) /
-            (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)),
+            (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
+          (LBOV1_2F_breeders_Fout / (LBOV1_2M_Fout + LBOV1_2F_Fout)),
         0
       ) ==
         1,
@@ -297,11 +313,8 @@ f_pseudoherd_cattle <- function(object,
       #  (1 +rt_LHEIFFAT) * LHEIFFAT_SSN) /
       #  (LBOV1_2M_SSN + LBOV2_SSN + LBOV1_2F_SSN + LHEIFFAT_SSN),
       # breeders
-      Qobs_b = LBOV1_2F_breeders_Qobs_meat +
-        LHEIFBRE_Qobs_meat +
-        LCOWOTH_Qobs_meat +
-        LCOWDAIR_Qobs,
-      offspring = offspring_b
+      Qobs_b = LCOWOTH_Qobs_meat + LCOWDAIR_Qobs,
+      offspring = offspring_cows
     ) |>
     dplyr::select(-check_rt_f_coef)
 
@@ -312,7 +325,7 @@ f_pseudoherd_cattle <- function(object,
 
   ### Replace missing aggregate parameters with reference values ----
 
-  for (var in c("rt_j", "rt_f", "offspring")) {
+  for (var in c("rt_j", "rt_f")) {
     v <- rlang::sym(var)
 
     herd_cattle_meat_aggr <- herd_cattle_meat_aggr |>
@@ -407,10 +420,10 @@ f_pseudoherd_cattle <- function(object,
             ifelse(Qobs_b > 0, (rt_j * Qobs_b * offspring), 0) ~ "juveniles",
         ## Qobs_b >= ^Q_b estimated from juveniles & >= ^Q_b estimated from fattening
         Qobs_b >=
-          ifelse(Qobs_j > 0, (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring - LCOWDAIR_Qobs, 0) &
+          ifelse(Qobs_j > 0, (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring, 0) &
           Qobs_b >=
             ifelse(Qobs_f > 0,
-                   (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring - LCOWDAIR_Qobs,
+                   (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring,
                    0) ~ "breeders" # ,
         # .default = ifelse(LCOWDAIR_Qobs >0 | LCOWOTH_Qobs >0, "breeders", NA)
       )
@@ -427,8 +440,8 @@ f_pseudoherd_cattle <- function(object,
         Q_max == "breeders" ~ (rt_f * Qobs_b * offspring) * remove_juv,
       ),
       Qeq_b_meat = dplyr::case_when(
-        Q_max == "juveniles" ~ (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring - LCOWDAIR_Qobs,
-        Q_max == "fattening" ~ (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring - LCOWDAIR_Qobs,
+        Q_max == "juveniles" ~ (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring,
+        Q_max == "fattening" ~ (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring,
         Q_max == "breeders" ~ Qobs_b
       )
     ) |>
@@ -498,8 +511,11 @@ f_pseudoherd_cattle <- function(object,
 
   # define which categories belong to which rearing stage
   cat_juveniles <- c("LBOV1")
-  cat_fattening <- c("LBOV1_2M", "LBOV2", "LHEIFFAT", "LBOV1_2F_fattening")
-  cat_breeders <- c("LHEIFBRE", "LCOWOTH", "LBOV1_2F_breeders")
+  cat_fattening <- c(
+    "LBOV1_2M", "LBOV2", "LHEIFFAT", "LHEIFBRE",
+    "LBOV1_2F_fattening", "LBOV1_2F_breeders"
+  )
+  cat_breeders <- "LCOWOTH"
 
   # estimate shares
   share_Qobs <- herd_activities |>
@@ -587,25 +603,22 @@ f_pseudoherd_cattle <- function(object,
         (Qeq_f_meat - Qobs_f) * share_LBOV2,
       LHEIFFAT_Qeq_meat = LHEIFFAT_Qobs_meat +
         (Qeq_f_meat - Qobs_f) * share_LHEIFFAT,
-
-      # fattening share of mixed category LBOV1_2F
+      LHEIFBRE_Qeq_meat = LHEIFBRE_Qobs_meat +
+        (Qeq_f_meat - Qobs_f) * share_LHEIFBRE,
       LBOV1_2F_fattening_Qeq_meat = LBOV1_2F_fattening_Qobs_meat +
         (Qeq_f_meat - Qobs_f) * share_LBOV1_2F_fattening,
-
-      # --- breeders: weight residual by NUTS2-level category share ---
-      LHEIFBRE_Qeq_meat = LHEIFBRE_Qobs_meat +
-        (Qeq_b_meat - Qobs_b) * share_LHEIFBRE,
-      LCOWOTH_Qeq_meat = LCOWOTH_Qobs_meat +
-        (Qeq_b_meat - Qobs_b) * share_LCOWOTH,
-
-      # breeding share of mixed category LBOV1_2F
       LBOV1_2F_breeders_Qeq_meat = LBOV1_2F_breeders_Qobs_meat +
-        (Qeq_b_meat - Qobs_b) * share_LBOV1_2F_breeders,
+        (Qeq_f_meat - Qobs_f) * share_LBOV1_2F_breeders,
+
+      # Dairy cows are observed milk animals; any missing meat breeders are
+      # attributed to suckler cows, including when none are observed.
+      LCOWOTH_Qeq_meat = LCOWOTH_Qobs_meat +
+        (Qeq_b_meat - Qobs_b),
 
       # --- mixed categories: sum of fattening share + breeding share ---
       LBOV1_2F_Qeq_meat = LBOV1_2F_Qobs_meat +
         (Qeq_f_meat - Qobs_f) * share_LBOV1_2F_fattening +
-        (Qeq_b_meat - Qobs_b) * share_LBOV1_2F_breeders
+        (Qeq_f_meat - Qobs_f) * share_LBOV1_2F_breeders
     ) |>
     # select columns
     dplyr::select(
@@ -630,10 +643,14 @@ f_pseudoherd_cattle <- function(object,
   # Output ----
 
   # all possible combination of livestock category in each farm
+  output_categories <- union(
+    herd_activities$FADN_code_letter,
+    pseudoherd_cattle_meat$FADN_code_letter[pseudoherd_cattle_meat$Qeq_meat > 0]
+  )
   full_grid <- herd_activities |>
     dplyr::distinct(dplyr::across(dplyr::all_of(id_cols))) |>
     tidyr::expand_grid(
-      FADN_code_letter = unique(herd_activities$FADN_code_letter)
+      FADN_code_letter = output_categories
     )
 
   pseudoherd_cattle <- list(

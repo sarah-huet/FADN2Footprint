@@ -92,24 +92,25 @@ tmp_param_cattle <- tmp_param_cattle |>
     Qobs_j = LBOV1_Qobs,
     rt_j = rt_LBOV1,
     # fattening
-    Qobs_f = LBOV1_2M_Qobs + LBOV2_Qobs + LBOV1_2F_fattening_Qobs + LHEIFFAT_Qobs,
+    Qobs_f = LBOV1_2M_Qobs + LBOV2_Qobs + LBOV1_2F_fattening_Qobs +
+      LBOV1_2F_breeders_Qobs + LHEIFFAT_Qobs + LHEIFBRE_Qobs,
     ## LBOV1_2M & LBOV1_2F have at least 1 y.o., LBOV2 & LHEIFFAT have at least 2 y.o.
     rt_f = (rt_LBOV1_2M_slaughter *
-      (LBOV1_2M_SSN / (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
+      (LBOV1_2M_SSN / (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
       (1 + rt_LBOV2) *
         ((LBOV1_2M_Fout - LBOV1_2M_SSN) /
-          (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
+          (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
       rt_LBOV1_2F_fattening_slaughter *
-        (LBOV1_2F_SSN / (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout)) +
+        (LBOV1_2F_SSN / (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
       (1 + rt_LHEIFFAT) *
         ((LBOV1_2F_fattening_Fout - LBOV1_2F_SSN) /
-          (LBOV1_2M_Fout + LBOV1_2F_fattening_Fout))),
+          (LBOV1_2M_Fout + LBOV1_2F_Fout)) +
+      (1 + rt_LHEIFBRE) *
+        (LBOV1_2F_breeders_Fout / (LBOV1_2M_Fout + LBOV1_2F_Fout))),
     # breeders
-    Qobs_b = LBOV1_2F_breeders_Qobs + LHEIFBRE_Qobs + LCOWDAIR_Qobs + LCOWOTH_Qobs,
-    rt_b = ((1 + rt_LBOV1_2F_breeders) * LBOV1_2F_breeders_Qobs +
-      (2 + rt_LHEIFBRE) * LHEIFBRE_Qobs +
-      (2 + rt_LCOWDAIR) * LCOWDAIR_Qobs) / Qobs_b,
-    offspring = offspring_b
+    Qobs_b = LCOWDAIR_Qobs + LCOWOTH_Qobs,
+    rt_b = (rt_LCOWDAIR * LCOWDAIR_Qobs + rt_LCOWOTH * LCOWOTH_Qobs) / Qobs_b,
+    offspring = offspring_cows
   ) |>
   dplyr::select(dplyr::all_of(id_cols), dplyr::matches("Qobs|rt_|_prop_|t_1st_calve|offspring")) |>
   tidyr::pivot_longer(
@@ -668,5 +669,10 @@ reference_rearing_param$ref_overall$sheep <- tmp_ref_all
 # export data
 usethis::use_data(reference_rearing_param, overwrite = T)
 
+# The package also uses an internal copy; preserve the other internal datasets.
+internal_data <- new.env(parent = emptyenv())
+internal_names <- load("R/sysdata.rda", envir = internal_data)
+internal_data$reference_rearing_param <- reference_rearing_param
+save(list = internal_names, file = "R/sysdata.rda", envir = internal_data, compress = "xz")
 
 rm(id_cols, tmp_param_cattle, tmp_param_poultry, tmp_param_swine, tmp_ref_all, tmp_ref_NUTS2)

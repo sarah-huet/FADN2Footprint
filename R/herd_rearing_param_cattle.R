@@ -281,7 +281,7 @@ h_herd_cattle_process_init <- function(herd_cattle, id_cols) {
       rt_LHEIFBRE = LHEIFBRE_Qobs / ((LHEIFBRE_Fin + LHEIFBRE_Fout) / 2),
       rt_LBOV1_2F = LBOV1_2F_Qobs / ((LBOV1_2F_Fin + LBOV1_2F_Fout) / 2),
       rt_LBOV1 = LBOV1_Qobs / ((LBOV1_Fin + LBOV1_Fout) / 2),
-      t_1st_calve_heiffers = ((2 + rt_LHEIFBRE) * LHEIFBRE_Qobs) / LHEIFBRE_Qobs, ## LHEIFBRE have at least 2 y.o.
+      t_1st_calve_heiffers = ((2 + rt_LHEIFBRE) * LHEIFBRE_Qobs + (1 + rt_LBOV1_2F) * LBOV1_2F_Qobs) / (LHEIFBRE_Qobs + LBOV1_2F_Qobs), ## LHEIFBRE have at least 2 y.o.
       offspring_cows = (LBOV1_Fin - LBOV1_PN) / (LCOWDAIR_Qobs + LCOWOTH_Qobs)
     ) |>
     # replace Inf per NAs

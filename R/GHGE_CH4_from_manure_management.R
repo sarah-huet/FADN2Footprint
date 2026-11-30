@@ -63,9 +63,11 @@
 #'     handled using management system \eqn{S} in climate region \eqn{k}
 #'     (dimensionless)
 #' }
-#' The term \eqn{\sum_{S,k} MCF_{S,k} \times AWMS_{T,S,k}} is pre-computed from
-#' UNFCCC Table 3.B(a)s2 as a population-weighted mean across animal subcategories
-#' and climate regions within each country.
+#' The term \eqn{\sum_{S,k} MCF_{S,k} \times AWMS_{T,S,k}} is pre-computed
+#' using population and climate allocations from Table 3.B(a)s1 and management
+#' system shares and MCF values from Table 3.B(a)s2. The reported system shares
+#' are percentages of the total animal-subcategory population, so they are
+#' converted to within-region shares before weighting by regional population.
 #'
 #' ## Total Emissions
 #' \deqn{CH4_{MM} = EF_T \times N_T}
@@ -84,6 +86,14 @@
 #'     in UNFCCC national submissions. Multi-climate-region countries are handled
 #'     by population-weighted averaging. Adaptation for overseas territories or
 #'     sub-national climate regions is not yet implemented (TODO).
+#'   \item An all-zero climate allocation is replaced by the average climate
+#'     distribution of other FADN categories in the same country and year.
+#'     Allocations are normalized to 100\%. Missing or inconsistent allocations
+#'     for a positive management-system share, or missing population sizes, make
+#'     the country-year factor unavailable. Missing MCF x AWMS factors use
+#'     the preceding year's factor for the same country and FADN category,
+#'     or the mean for other countries in the same year and category. A warning
+#'     is issued when a factor remains unavailable.
 #'   \item Digestibility (DE) values fall back to a cross-country population-weighted
 #'     mean when country-specific UNFCCC submissions are unavailable for a given
 #'     UNFCCC livestock category.
@@ -218,13 +228,6 @@ f_GHGE_ch4_manure <- function(object, overwrite = FALSE, ...) {
       by = c(id_cols, "FADN_code_letter", "species")
     )
 
-  # Number of climate regions by country ----
-
-  # TODO: adapt for overseas territories and by climate regions
-
-  # Some country-years report AWMS for more than one climate region; for now,
-  # MCF x AWMS products are summed across climate regions.
-
   # UNFCCC country-specific references by FADN livestock category ----
   ## Bo = maximum methane producing capacity, m3 CH4 kg-1 VS (population-weighted)
   ref_Bo <- UNFCCC_data$table3Bas1 |>
@@ -237,22 +240,10 @@ f_GHGE_ch4_manure <- function(object, overwrite = FALSE, ...) {
       .by = c(FADN_code_letter, Country_ISO_3166_1_A3, YEAR)
     )
 
-  ## sum_MCF_AWMS = sum over MMS and climate regions of MCF (fraction) x AWMS
-  ## (fraction), dimensionless; population-weighted across UNFCCC categories
-  ref_MCF_AWMS <- UNFCCC_data$table3Bas2 |>
-    dplyr::filter(
-      !is.na(FADN_code_letter) & !is.na(MCF) & !is.na(AWMS) & AWMS > 0
-    ) |>
-    dplyr::summarise(
-      Population__size = dplyr::first(Population__size),
-      sum_MCF_AWMS = sum((MCF / 100) * (AWMS / 100)),
-      #sum_MCF_AWMS = sum(MCF * AWMS) / 100,
-      .by = c(Animal_cat, FADN_code_letter, Country_ISO_3166_1_A3, YEAR)
-    ) |>
-    dplyr::summarise(
-      sum_MCF_AWMS = h_weighted_mean_or_na(sum_MCF_AWMS, Population__size),
-      .by = c(FADN_code_letter, Country_ISO_3166_1_A3, YEAR)
-    )
+  ## Dimensionless MCF x AWMS, weighted by population in each climate region.
+  ref_MCF_AWMS <- h_unfccc_ch4_mcf_awms(
+    UNFCCC_data$table3Bas1, UNFCCC_data$table3Bas2
+  )
 
   # IPCC 2019 Ref to 2006 Guidlines vol4 p10.127 ???
 
@@ -282,15 +273,10 @@ f_GHGE_ch4_manure <- function(object, overwrite = FALSE, ...) {
     ## AWMS = fraction of livestock category T's manure handled using animal waste management system S in climate region k, dimensionless
     ## DE: digestibility of feed expressed as a fraction of gross energy (digestible energy/gross energy*100, i.e. DE%)
 
-    # Bo, then sum of MCF weighted by AWMS, by FADN category, country and
-    # year; missing values fall back to the country mean across years, then
-    # to the mean of the FADN category across all countries and years.
+    # Bo uses the usual UNFCCC fallback; MCF x AWMS uses the previous year
+    # or the mean of other countries in the same year.
     h_unfccc_fallback(ref_Bo, values = "Bo", category = "FADN_code_letter") |>
-    h_unfccc_fallback(
-      ref_MCF_AWMS,
-      values = "sum_MCF_AWMS",
-      category = "FADN_code_letter"
-    ) |>
+    h_unfccc_ch4_mcf_fallback(ref_MCF_AWMS) |>
 
     # estimate
     dplyr::mutate(
@@ -362,4 +348,208 @@ f_GHGE_ch4_manure <- function(object, overwrite = FALSE, ...) {
     )
 
   return(CH4_MM)
+}
+
+#' Calculate population-weighted UNFCCC manure methane factors
+#'
+#' @param activity Table 3.B(a)s1, with population size and climate allocations
+#'   in percent for each animal category.
+#' @param systems Table 3.B(a)s2, with MCF and AWMS in percent; AWMS is a
+#'   percentage of the total population of the animal category.
+#' @return A data frame with one dimensionless `sum_MCF_AWMS` per FADN category,
+#'   country, and year. Inconsistent or missing population and climate allocations
+#'   yield `NA`, allowing the manure CH4 factor fallback to be used.
+#' @noRd
+h_unfccc_ch4_mcf_awms <- function(activity, systems) {
+  animal_keys <- c(
+    "Animal_cat", "FADN_code_letter", "Country_ISO_3166_1_A3", "YEAR"
+  )
+  reference_keys <- c("FADN_code_letter", "Country_ISO_3166_1_A3", "YEAR")
+
+  climate_population <- h_unfccc_climate_population(activity)
+
+  regional_factors <- systems |>
+    dplyr::filter(
+      !is.na(FADN_code_letter), !is.na(MCF), !is.na(AWMS), AWMS > 0
+    ) |>
+    dplyr::select(
+      dplyr::all_of(animal_keys), climate_region, MCF, AWMS
+    ) |>
+    dplyr::left_join(
+      climate_population,
+      by = c(animal_keys, "climate_region"),
+      relationship = "many-to-one"
+    ) |>
+    dplyr::filter(is.na(Population__size) | Population__size != 0) |>
+    dplyr::mutate(
+      valid_allocation = is.finite(Population__size) & Population__size > 0 &
+        is.finite(climate_allocation) & climate_allocation > 0 &
+        climate_allocation <= 100,
+      regional_population = Population__size * climate_allocation / 100,
+      regional_contribution = dplyr::if_else(
+        valid_allocation,
+        regional_population * (MCF / 100) * (AWMS / climate_allocation),
+        NA_real_
+      )
+    ) |>
+    dplyr::summarise(
+      Population__size = dplyr::first(Population__size),
+      regional_contribution = sum(regional_contribution),
+      .by = dplyr::all_of(animal_keys)
+    )
+
+  invalid <- sum(is.na(regional_factors$regional_contribution))
+  if (invalid > 0) {
+    warning(
+      invalid, " UNFCCC animal-category records have missing or invalid ",
+      "climate allocation or population; their country-year factors will ",
+      "use the manure CH4 factor fallback.",
+      call. = FALSE
+    )
+  }
+
+  regional_factors |>
+    dplyr::summarise(
+      sum_MCF_AWMS = if (any(is.na(regional_contribution))) {
+        NA_real_
+      } else {
+        sum(regional_contribution) / sum(Population__size)
+      },
+      .by = dplyr::all_of(reference_keys)
+    )
+}
+
+#' Join manure methane factors with previous-year and peer-country fallbacks
+#'
+#' @param data Data frame with FADN category, country and year.
+#' @param reference Data frame with at most one dimensionless `sum_MCF_AWMS`
+#'   per FADN category, country and year.
+#' @return `data` with the dimensionless `sum_MCF_AWMS` column added. Factors
+#'   remain `NA` if neither the preceding year nor same-year peer countries
+#'   have an observed factor.
+#' @noRd
+h_unfccc_ch4_mcf_fallback <- function(data, reference) {
+  country_keys <- c("FADN_code_letter", "Country_ISO_3166_1_A3", ".mcf_year")
+  peer_keys <- c("FADN_code_letter", ".mcf_year")
+  ref <- reference |>
+    dplyr::mutate(.mcf_year = as.numeric(as.character(YEAR))) |>
+    dplyr::select(dplyr::all_of(country_keys), sum_MCF_AWMS) |>
+    dplyr::filter(
+      dplyr::if_all(dplyr::all_of(country_keys), ~ !is.na(.x)),
+      !is.na(sum_MCF_AWMS)
+    )
+  if (anyDuplicated(ref[country_keys]) > 0) {
+    stop("Manure CH4 reference must have one factor per category, country and year.")
+  }
+
+  previous <- ref |>
+    dplyr::mutate(.mcf_year = .data$.mcf_year + 1) |>
+    dplyr::rename(.mcf_previous = sum_MCF_AWMS)
+  peers <- ref |>
+    dplyr::summarise(.mcf_peers = mean(sum_MCF_AWMS), .by = dplyr::all_of(peer_keys))
+
+  out <- data |>
+    dplyr::mutate(.mcf_year = as.numeric(as.character(YEAR))) |>
+    dplyr::left_join(ref, by = country_keys, na_matches = "never") |>
+    dplyr::left_join(previous, by = country_keys, na_matches = "never") |>
+    dplyr::left_join(peers, by = peer_keys, na_matches = "never") |>
+    dplyr::mutate(
+      sum_MCF_AWMS = dplyr::coalesce(
+        sum_MCF_AWMS, .data$.mcf_previous, .data$.mcf_peers
+      )
+    ) |>
+    dplyr::select(-dplyr::all_of(c(".mcf_year", ".mcf_previous", ".mcf_peers")))
+
+  missing <- sum(is.na(out$sum_MCF_AWMS))
+  if (missing > 0) {
+    warning(missing, " manure CH4 factor(s) remain unavailable after fallback.",
+            call. = FALSE)
+  }
+  out
+}
+
+#' Normalize UNFCCC climate allocations and fill all-zero distributions
+#'
+#' @param activity Table 3.B(a)s1, with population size and climate allocations
+#'   in percent for each animal category.
+#' @return A data frame with population and climate allocation (percent) by
+#'   animal category, FADN category, country, year, and climate region.
+#'   All-zero distributions without other usable FADN categories remain zero.
+#' @noRd
+h_unfccc_climate_population <- function(activity) {
+  animal_keys <- c(
+    "Animal_cat", "FADN_code_letter", "Country_ISO_3166_1_A3", "YEAR"
+  )
+  reference_keys <- c("FADN_code_letter", "Country_ISO_3166_1_A3", "YEAR")
+  country_year <- c("Country_ISO_3166_1_A3", "YEAR")
+
+  climate_population <- activity |>
+    dplyr::select(
+      dplyr::all_of(animal_keys), Population__size,
+      alloc_clim_reg_Cool, alloc_clim_reg_Temperate, alloc_clim_reg_Warm
+    ) |>
+    tidyr::pivot_longer(
+      dplyr::starts_with("alloc_clim_reg_"),
+      names_to = "climate_region",
+      names_prefix = "alloc_clim_reg_",
+      values_to = "climate_allocation"
+    ) |>
+    dplyr::mutate(
+      allocation_total = sum(climate_allocation, na.rm = TRUE),
+      allocation_valid = any(!is.na(climate_allocation)) &&
+        all(
+          is.na(climate_allocation) |
+            (is.finite(climate_allocation) & climate_allocation >= 0 &
+               climate_allocation <= 100)
+        ),
+      climate_allocation = dplyr::case_when(
+        !allocation_valid ~ NA_real_,
+        allocation_total > 0 ~ dplyr::coalesce(climate_allocation, 0) *
+          100 / allocation_total,
+        TRUE ~ 0
+      ),
+      .by = dplyr::all_of(animal_keys)
+    )
+
+  # Average subcategories within each FADN code before averaging peer codes.
+  peer_distributions <- climate_population |>
+    dplyr::filter(
+      !is.na(FADN_code_letter), allocation_valid, allocation_total > 0
+    ) |>
+    dplyr::summarise(
+      peer_allocation = mean(climate_allocation),
+      .by = c(dplyr::all_of(reference_keys), climate_region)
+    ) |>
+    dplyr::rename(peer_fadn_code = FADN_code_letter)
+
+  peer_average <- climate_population |>
+    dplyr::filter(
+      !is.na(FADN_code_letter), allocation_valid, allocation_total == 0
+    ) |>
+    dplyr::distinct(dplyr::across(dplyr::all_of(reference_keys))) |>
+    dplyr::inner_join(
+      peer_distributions, by = country_year,
+      relationship = "many-to-many", na_matches = "never"
+    ) |>
+    dplyr::filter(FADN_code_letter != peer_fadn_code) |>
+    dplyr::summarise(
+      peer_allocation = mean(peer_allocation),
+      .by = c(dplyr::all_of(reference_keys), climate_region)
+    )
+
+  climate_population |>
+    dplyr::left_join(
+      peer_average, by = c(reference_keys, "climate_region"),
+      relationship = "many-to-one", na_matches = "never"
+    ) |>
+    dplyr::mutate(
+      climate_allocation = dplyr::if_else(
+        allocation_valid & allocation_total == 0 & !is.na(peer_allocation),
+        peer_allocation, climate_allocation
+      )
+    ) |>
+    dplyr::select(
+      dplyr::all_of(animal_keys), Population__size,
+      climate_region, climate_allocation
+    )
 }

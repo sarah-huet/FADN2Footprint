@@ -29,46 +29,47 @@
 
 f_mean_field_size <- function(object,
                               overwrite = FALSE){
-  if (!inherits(object, "FADN2Footprint")) {
-    stop("Input must be a valid 'FADN2Footprint' object.")
-  }
-  if (!is.null(object@practices$crops$mean_field_size)&& !overwrite) {
-    message("Using cached values stored in object@practices$crops$mean_field_size.")
-    return(object@practices$crops$mean_field_size)  # use cached value
-  }
+     if (!inherits(object, "FADN2Footprint")) {
+          stop("Input must be a valid 'FADN2Footprint' object.")
+     }
+     if (!is.null(object@practices$crops$mean_field_size)&& !overwrite) {
+          message("Using cached values stored in object@practices$crops$mean_field_size.")
+          return(object@practices$crops$mean_field_size)  # use cached value
+     }
 
-  if (is.null(object@landscape_metrics)) {
-    warning("No landscape metrics available, returning NULL mean field size")
-    mean_field_size <- NULL
-  } else {
+     if (is.null(object@landscape_metrics)) {
+          warning("No landscape metrics available, returning NULL mean field size")
+          mean_field_size <- NULL
+     } else {
 
-    mean_field_size <- object@crop |>
-      # add landscape metrics
-      dplyr::left_join(
-        object@landscape_metrics |>
-          dplyr::select(tidyselect::all_of(object@traceability$id_cols),
-                 area_tot,parcelle_tot,
-                 moy_parcelle_tot,moy_parcelle_pprlandes,moy_parcelle_arbocultvigne,moy_parcelle_culture),
-        by = object@traceability$id_cols) |>
-      # estimate parameter
-      dplyr::mutate(
-        # retrieve hedge density depending on land use type
-        mean_field_size = case_when(
-          land_use_type == "arable" & species != "fruits" ~ moy_parcelle_culture,
-          land_use_type == "arable" & species == "fruits" ~ moy_parcelle_arbocultvigne,
-          land_use_type == "grassland" ~ moy_parcelle_pprlandes
-        )) |>
-      # case when there is no value for the corresponding land use type => use farm average
-      ## we considered that FADN data are more exhaustive than LPIS data regarding crops as farmers might not declare crops in LPIS for which they will not have any subsidies while such crop would be registered in their accountancy
-      dplyr::mutate(
-        mean_field_size = ifelse(is.na(mean_field_size),moy_parcelle_tot,mean_field_size)) |>
-      dplyr::select(tidyselect::all_of(object@traceability$id_cols),land_use_type,FADN_code_letter,mean_field_size)
+          mean_field_size <- object@crop |>
+               dplyr::filter(area_ha >0) |>
+               # add landscape metrics
+               dplyr::left_join(
+                    object@landscape_metrics |>
+                         dplyr::select(tidyselect::all_of(object@traceability$id_cols),
+                                       area_tot,parcelle_tot,
+                                       moy_parcelle_tot,moy_parcelle_pprlandes,moy_parcelle_arbocultvigne,moy_parcelle_culture),
+                    by = object@traceability$id_cols) |>
+               # estimate parameter
+               dplyr::mutate(
+                    # retrieve hedge density depending on land use type
+                    mean_field_size = case_when(
+                         land_use_type == "arable" & species != "fruits" ~ moy_parcelle_culture,
+                         land_use_type == "arable" & species == "fruits" ~ moy_parcelle_arbocultvigne,
+                         land_use_type == "grassland" ~ moy_parcelle_pprlandes
+                    )) |>
+               # case when there is no value for the corresponding land use type => use farm average
+               ## we considered that FADN data are more exhaustive than LPIS data regarding crops as farmers might not declare crops in LPIS for which they will not have any subsidies while such crop would be registered in their accountancy
+               dplyr::mutate(
+                    mean_field_size = ifelse(is.na(mean_field_size),moy_parcelle_tot,mean_field_size)) |>
+               dplyr::select(tidyselect::all_of(object@traceability$id_cols),land_use_type,FADN_code_letter,mean_field_size)
 
-  }
+     }
 
-  #object@practices$crops$mean_field_size <- mean_field_size
+     #object@practices$crops$mean_field_size <- mean_field_size
 
-  return(mean_field_size)
+     return(mean_field_size)
 
 }
 

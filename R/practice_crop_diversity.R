@@ -43,7 +43,7 @@ f_crop_diversity <- function(object,
 
   # Diversity ---------------------------------------------------------------------------------------------------------------------------------
   crop_diversity <- object@crop |>
-    #filter(area_ha >0) |> # filter in FADN2Footprint_constructor
+    dplyr::filter(area_ha >0) |>
     #dplyr::group_by(across(all_of(object@traceability$id_cols)),land_use_type) |>
     dplyr::summarise(
       # Crop number per land use type

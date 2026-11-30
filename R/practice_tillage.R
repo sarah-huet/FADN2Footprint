@@ -98,69 +98,70 @@
 #' @importFrom tidyselect all_of
 
 f_tillage <- function(object, overwrite = FALSE) {
-  if (!inherits(object, "FADN2Footprint")) {
-    stop("Input must be a valid 'FADN2Footprint' object.")
-  }
+     if (!inherits(object, "FADN2Footprint")) {
+          stop("Input must be a valid 'FADN2Footprint' object.")
+     }
 
-  if (!is.null(object@practices$crops$tillage) && !overwrite) {
-    message("Using cached values stored in object@practices$crops$tillage.")
-    return(object@practices$crops$tillage) # use cached value
-  }
+     if (!is.null(object@practices$crops$tillage) && !overwrite) {
+          message("Using cached values stored in object@practices$crops$tillage.")
+          return(object@practices$crops$tillage) # use cached value
+     }
 
-  id_cols <- object@traceability$id_cols
-  # Chenu (2013): arable no-till reference, assumed here for all land uses.
-  avrg_diesel_no_tillage <- mean(c(60, 48, 54))
+     id_cols <- object@traceability$id_cols
+     # Chenu (2013): arable no-till reference, assumed here for all land uses.
+     avrg_diesel_no_tillage <- mean(c(60, 48, 54))
 
-  # Input data ------------------------------------------------------------------------------------------------------------------------------------------------------
+     # Input data ------------------------------------------------------------------------------------------------------------------------------------------------------
 
-  input_data <- object@crop |>
-    # crop data
-    dplyr::select(
-      dplyr::all_of(id_cols),
-      FADN_code_letter,
-      land_use_type,
-      area_ha
-    ) |>
-    # input data
-    dplyr::left_join(
-      object@input |>
-        dplyr::select(tidyselect::all_of(id_cols), diesel_l),
-      by = id_cols
-    )
+     input_data <- object@crop |>
+          dplyr::filter(area_ha >0) |>
+          # crop data
+          dplyr::select(
+               dplyr::all_of(id_cols),
+               FADN_code_letter,
+               land_use_type,
+               area_ha
+          ) |>
+          # input data
+          dplyr::left_join(
+               object@input |>
+                    dplyr::select(tidyselect::all_of(id_cols), diesel_l),
+               by = id_cols
+          )
 
-  # Estimate parameter -------------------------------------------------------------------------------------------------------------------------------------------------------------
+     # Estimate parameter -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-  tillage <- input_data |>
-    dplyr::mutate(
-      sum_area_ha = sum(area_ha, na.rm = T),
-      arable_area_ha = sum(area_ha[land_use_type %in% "arable"], na.rm = TRUE),
-      .by = dplyr::all_of(id_cols)
-    ) |>
-    dplyr::mutate(
-      excess_diesel_l = pmax(
-        0,
-        diesel_l - avrg_diesel_no_tillage * sum_area_ha
-      ),
-      tillage = dplyr::case_when(
-        land_use_type == "grassland" ~ 0,
-        is.na(area_ha) | area_ha <= 0 | arable_area_ha <= 0 ~ 0,
-        # we discard farms without any diesel registered as it is unlikely
-        is.na(diesel_l) | diesel_l <= 0 ~ NA_real_,
-        # default estimation
-        .default = excess_diesel_l / arable_area_ha
-      )
-    )
+     tillage <- input_data |>
+          dplyr::mutate(
+               sum_area_ha = sum(area_ha, na.rm = T),
+               arable_area_ha = sum(area_ha[land_use_type %in% "arable"], na.rm = TRUE),
+               .by = dplyr::all_of(id_cols)
+          ) |>
+          dplyr::mutate(
+               excess_diesel_l = pmax(
+                    0,
+                    diesel_l - avrg_diesel_no_tillage * sum_area_ha
+               ),
+               tillage = dplyr::case_when(
+                    land_use_type == "grassland" ~ 0,
+                    is.na(area_ha) | area_ha <= 0 | arable_area_ha <= 0 ~ 0,
+                    # we discard farms without any diesel registered as it is unlikely
+                    is.na(diesel_l) | diesel_l <= 0 ~ NA_real_,
+                    # default estimation
+                    .default = excess_diesel_l / arable_area_ha
+               )
+          )
 
-  #mean(tillage$tillage[tillage$FADN_code_letter %in% c("CWHTC", "CMZ")], na.rm = TRUE)
+     #mean(tillage$tillage[tillage$FADN_code_letter %in% c("CWHTC", "CMZ")], na.rm = TRUE)
 
-  # Output -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  tillage <- tillage |>
-    dplyr::select(
-      tidyselect::all_of(object@traceability$id_cols),
-      FADN_code_letter,
-      land_use_type,
-      tillage
-    )
+     # Output -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     tillage <- tillage |>
+          dplyr::select(
+               tidyselect::all_of(object@traceability$id_cols),
+               FADN_code_letter,
+               land_use_type,
+               tillage
+          )
 
-  return(tillage)
+     return(tillage)
 }

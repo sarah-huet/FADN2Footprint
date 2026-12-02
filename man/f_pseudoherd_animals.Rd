@@ -9,7 +9,7 @@ f_pseudoherd_animals(object, overwrite = FALSE)
 \arguments{
 \item{object}{An S4 object of class "FADN2Footprint" prepared by the
 package workflow, providing all data required by f_pseudoherd_cattle,
-f_pseudoherd_swine and f_pseudoherd_poultry.}
+f_pseudoherd_sheep, f_pseudoherd_swine and f_pseudoherd_poultry.}
 
 \item{overwrite}{Logical (default FALSE). If FALSE and cached results exist,
 the function returns
@@ -17,7 +17,7 @@ the cached object and no recomputation is performed. If TRUE, existing
 cached GHGE results are ignored and computations are re-run.}
 }
 \value{
-A tibble combining pseudo-herd estimates for cattle, swine and
+A tibble combining pseudo-herd estimates for cattle, sheep, swine and
 poultry, with one row per farm × livestock category, including columns
 such as:
 \describe{
@@ -32,9 +32,8 @@ production/purchase (poultry only).}
 }
 }
 \description{
-f_pseudoherd_animals combines
-species-specific pseudo-herd estimates for cattle, swine and poultry into
-a single harmonised table.
+f_pseudoherd_animals combines species-specific pseudo-herd estimates for
+cattle, sheep, swine and poultry into a single harmonised table.
 }
 \details{
 Pseudo-herd animals represent the livestock population that would be
@@ -46,9 +45,10 @@ under a scope 3 / life cycle perspective.
 The function proceeds as follows:
 \enumerate{
 \item Species-specific pseudo-herd estimates are computed by calling
-f_pseudoherd_cattle, f_pseudoherd_swine and f_pseudoherd_poultry, each
-returning a list containing a \code{pseudoherd} element.
-\item The three \code{pseudoherd} tables are row-bound into a single table.
+f_pseudoherd_cattle, f_pseudoherd_sheep, f_pseudoherd_swine and
+f_pseudoherd_poultry, each returning a list containing a \code{pseudoherd}
+element.
+\item The four \code{pseudoherd} tables are row-bound into a single table.
 \item Rows with no meaningful production or observed herd data (i.e., all of
 Qobs, Qeq_milk, Qeq_meat and Qeq_eggs are NA or zero) are dropped.
 \item Rows are filtered to keep only valid, non-aggregated FADN livestock
@@ -65,7 +65,7 @@ head(pseudoherd)
 
 }
 \seealso{
-f_pseudoherd_cattle, f_pseudoherd_swine, f_pseudoherd_poultry,
+f_pseudoherd_cattle, f_pseudoherd_sheep, f_pseudoherd_swine, f_pseudoherd_poultry,
 f_GHGE_herd
 }
 \concept{practice-pseudoherd}

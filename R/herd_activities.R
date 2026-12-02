@@ -254,8 +254,13 @@ f_herd_activities <- function(object,
     # estimate observed quantities and times for each production process step
     # first estimate how many animals are needed to renew the dairy cows, in farms that have dairy cows
     dplyr::mutate(
+      prod_milk_t = dplyr::coalesce(prod_milk_t, 0),
       # breeders
-      LEWEBRE_Qobs_milk = ifelse(LEWEBRE_Qobs > 0 & prod_milk_t > 0, pmax(1, prod_milk_t / 0.255, na.rm = TRUE), 0),
+      LEWEBRE_Qobs_milk = ifelse(
+        LEWEBRE_Qobs > 0 & prod_milk_t > 0,
+        pmin(LEWEBRE_Qobs, pmax(1, prod_milk_t / 0.255), na.rm = TRUE),
+        0
+      ),
       LSHEPOTH_Qobs_milk = ifelse(LEWEBRE_Qobs_milk > 0 & LSHEPOTH_Qobs > 0,
         pmin(LSHEPOTH_Qobs, rt_LSHEPOTH * (LEWEBRE_Qobs_milk / rt_LEWEBRE)),
         0

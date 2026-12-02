@@ -205,11 +205,14 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
       by = c("FADN_code_feed" = "FADN_code_letter")
     ) |>
     dplyr::mutate(
+      excluded_crop_dm = is.finite(avrg_FADN_yield) &
+        !is.finite(crop_dm_fraction),
       avrg_FADN_yield = avrg_FADN_yield * crop_dm_fraction
     ) |>
     # average
     dplyr::summarise(
       yield = mean(avrg_FADN_yield, na.rm = TRUE),
+      excluded_crop_dm = any(excluded_crop_dm),
       .by = c(Sailley_feed)
     )
 
@@ -222,6 +225,19 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
     # NB: some farms have NAs because they had purchased feed without any livestock corresponding to the feed
     ## we filter these rows out
     dplyr::filter(!is.na(th_crop_value_p100_feed_type))
+
+  excluded_crop_dm <- unique(feed_purchased_qty$Sailley_feed[
+    is.finite(feed_purchased_qty$feed_purch_t_livcat) &
+      feed_purchased_qty$feed_purch_t_livcat > 0 &
+      feed_purchased_qty$excluded_crop_dm %in% TRUE
+  ])
+  if (length(excluded_crop_dm) > 0) {
+    warning(
+      "Purchased-feed yield averages exclude crops without crop dry matter references: ",
+      paste(excluded_crop_dm, collapse = ", "),
+      call. = FALSE
+    )
+  }
 
   missing_yield <- unique(feed_purchased_qty$Sailley_feed[
     is.finite(feed_purchased_qty$feed_purch_t_livcat) &

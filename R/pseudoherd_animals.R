@@ -1,9 +1,8 @@
 #' Estimate pseudoherd animals
 #'
 #' @description
-#' f_pseudoherd_animals combines
-#' species-specific pseudo-herd estimates for cattle, swine and poultry into
-#' a single harmonised table.
+#' f_pseudoherd_animals combines species-specific pseudo-herd estimates for
+#' cattle, sheep, swine and poultry into a single harmonised table.
 #'
 #' @details
 #' Pseudo-herd animals represent the livestock population that would be
@@ -14,9 +13,10 @@
 #'
 #' The function proceeds as follows:
 #' 1. Species-specific pseudo-herd estimates are computed by calling
-#'    f_pseudoherd_cattle, f_pseudoherd_swine and f_pseudoherd_poultry, each
-#'    returning a list containing a `pseudoherd` element.
-#' 2. The three `pseudoherd` tables are row-bound into a single table.
+#'    f_pseudoherd_cattle, f_pseudoherd_sheep, f_pseudoherd_swine and
+#'    f_pseudoherd_poultry, each returning a list containing a `pseudoherd`
+#'    element.
+#' 2. The four `pseudoherd` tables are row-bound into a single table.
 #' 3. Rows with no meaningful production or observed herd data (i.e., all of
 #'    Qobs, Qeq_milk, Qeq_meat and Qeq_eggs are NA or zero) are dropped.
 #' 4. Rows are filtered to keep only valid, non-aggregated FADN livestock
@@ -25,14 +25,14 @@
 #'
 #' @param object An S4 object of class "FADN2Footprint" prepared by the
 #'   package workflow, providing all data required by f_pseudoherd_cattle,
-#'   f_pseudoherd_swine and f_pseudoherd_poultry.
+#'   f_pseudoherd_sheep, f_pseudoherd_swine and f_pseudoherd_poultry.
 #' @param overwrite Logical (default FALSE). If FALSE and cached results exist,
 #'   the function returns
 #'   the cached object and no recomputation is performed. If TRUE, existing
 #'   cached GHGE results are ignored and computations are re-run.
 #'
-#' @return A tibble combining pseudo-herd estimates for cattle, swine and
-#'   poultry, with one row per farm × livestock category, including columns
+#' @return A tibble combining pseudo-herd estimates for cattle, sheep, swine
+#'   and poultry, with one row per farm × livestock category, including columns
 #'   such as:
 #' \describe{
 #'   \item{FADN_code_letter}{FADN livestock category code.}
@@ -52,8 +52,8 @@
 #' head(pseudoherd)
 #' }
 #'
-#' @seealso f_pseudoherd_cattle, f_pseudoherd_swine, f_pseudoherd_poultry,
-#'   f_GHGE_herd
+#' @seealso f_pseudoherd_cattle, f_pseudoherd_sheep, f_pseudoherd_swine,
+#'   f_pseudoherd_poultry, f_GHGE_herd
 #'
 #' @concept practice-pseudoherd
 #' @export
@@ -87,6 +87,7 @@ f_pseudoherd_animals <- function(object,
                 bind_rows,
                 list(
                         pseudoherd_cattle$pseudoherd,
+                        pseudoherd_sheep$pseudoherd,
                         pseudoherd_swine$pseudoherd,
                         pseudoherd_poultry$pseudoherd
                 )
@@ -98,7 +99,10 @@ f_pseudoherd_animals <- function(object,
                 dplyr::mutate(
                         Qeq = dplyr::coalesce(Qeq_milk, 0) + dplyr::coalesce(Qeq_meat, 0) + dplyr::coalesce(Qeq_eggs, 0),
                         Qeq = round(Qeq, 2),
-                        Qofffarm = dplyr::coalesce(Qeq, 0) - dplyr::coalesce(Qobs, 0),
+                        Qofffarm = dplyr::case_when(
+                                species == "sheep" ~ Qeq - Qobs,
+                                .default = dplyr::coalesce(Qeq, 0) - dplyr::coalesce(Qobs, 0)
+                        ),
                         Qofffarm = round(Qofffarm, 2)
                 ) |>
                 # keep row if: Qobs > 0 OR Qeq > 0

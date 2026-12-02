@@ -100,6 +100,15 @@ f_pseudoherd_sheep <- function(object,
   ## MEAT ----
 
   herd_sheep_meat_aggr <- herd_rearing_param_sheep |>
+    dplyr::left_join(
+      herd_sheep_milk |>
+        dplyr::select(
+          dplyr::all_of(id_cols),
+          LSHEPOTH_Qobs_milk,
+          LEWEBRE_Qobs_milk
+        ),
+      by = id_cols
+    ) |>
     dplyr::mutate(
       dplyr::across(
         dplyr::matches("_Qobs_milk$"),
@@ -108,10 +117,10 @@ f_pseudoherd_sheep <- function(object,
     ) |>
     dplyr::mutate(
       # others (juveniles / fattening)
-      Qobs_o = LSHEPOTH_Qobs,
+      Qobs_o = pmax(LSHEPOTH_Qobs - LSHEPOTH_Qobs_milk, 0),
       rt_o = rt_LSHEPOTH,
       # breeders
-      Qobs_b = LEWEBRE_Qobs,
+      Qobs_b = pmax(LEWEBRE_Qobs - LEWEBRE_Qobs_milk, 0),
       rt_b = rt_LEWEBRE,
       offspring = offspring_LEWEBRE
     )
@@ -174,16 +183,6 @@ f_pseudoherd_sheep <- function(object,
   ## with each other via the offspring/residence-time relationship.
 
   herd_sheep_meat_eq <- herd_sheep_meat_aggr |>
-       # add herd cattle milk for estimation
-       dplyr::left_join(
-            herd_sheep_milk |>
-                 dplyr::select(
-                      dplyr::all_of(id_cols),
-                      LSHEPOTH_Qobs_milk,
-                      LEWEBRE_Qobs_milk
-                 ),
-            by = id_cols
-       ) |>
        # juveniles sold for slaughter never reach the fattening stage
        # when estimating the juveniles or breeders from fattening, "add" juveniles sold for slaughter
        # When estimating the fattening from juveniles or breeders, "remove" juveniles sold for slaughter
@@ -191,7 +190,7 @@ f_pseudoherd_sheep <- function(object,
             remove_juv = ifelse(
                  LSHEPOTH_SSN > 0 & LSHEPOTH_Fout > 0,
                  (LSHEPOTH_Fout - LSHEPOTH_SSN) / LSHEPOTH_Fout,
-                 0
+                 1
             )
        ) |>
     dplyr::mutate(
@@ -210,11 +209,11 @@ f_pseudoherd_sheep <- function(object,
         Q_max == "breeders" ~ (rt_o * Qobs_b * offspring * remove_juv)
       ),
       Qeq_b = case_when(
-        Q_max == "others" ~ (Qobs_o/rt_o) * (1/offspring) - LEWEBRE_Qobs_milk,
+        Q_max == "others" ~ (Qobs_o/rt_o) * (1/offspring),
         Q_max == "breeders" ~ Qobs_b
       )
     ) |>
-       # check that Qeq >= Qobs
+       # check that equilibrium meat counts cover the observed meat herd
        dplyr::mutate(
             Qeq_o = pmax(Qeq_o, Qobs_o, na.rm = TRUE),
             Qeq_b = pmax(Qeq_b, Qobs_b, na.rm = TRUE)
@@ -264,7 +263,17 @@ f_pseudoherd_sheep <- function(object,
         pseudoherd_sheep_meat,
         by = c(id_cols, "FADN_code_letter")
       ) |>
-      dplyr::mutate(species = "sheep")
+      dplyr::left_join(
+        herd_activities |>
+          dplyr::select(dplyr::all_of(id_cols), FADN_code_letter, Qobs) |>
+          dplyr::mutate(.observed_category = TRUE),
+        by = c(id_cols, "FADN_code_letter")
+      ) |>
+      dplyr::mutate(
+        Qobs = dplyr::if_else(is.na(.observed_category), 0, Qobs),
+        species = "sheep"
+      ) |>
+      dplyr::select(-.observed_category)
   )
 
 

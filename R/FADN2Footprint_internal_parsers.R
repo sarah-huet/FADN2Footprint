@@ -550,8 +550,6 @@
       ),
       # add threshold for aberrant yields
       yield_ratio = yield / forage_reference_yield,
-      default_forage_yield = default_forage_yield |
-        dplyr::coalesce(yield_ratio < 0.3 | yield_ratio > 3, FALSE),
       yield = ifelse(
            yield_ratio <0.3 | yield_ratio > 3,
            forage_reference_yield,

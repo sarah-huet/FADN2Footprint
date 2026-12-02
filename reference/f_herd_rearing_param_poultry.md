@@ -33,7 +33,7 @@ fadn_fict <- mock_data$fadn_fict[
   which(as.numeric(mock_data$fadn_fict$YEAR) >= 2017)[1], ,
   drop = FALSE
 ]
-fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
+fadn_fict_obj <- data_4FADN2Footprint(fadn_fict)
 #> FADN2Footprint has only been validated for cereals (TF14=15) and dairy farms (TF14=45).
 #> 
 #>     Results for other types may be unreliable. Consider filtering your data first.
@@ -97,7 +97,7 @@ f_herd_rearing_param_poultry(object = fadn_fict_obj)
 #>   LPLTROTH_SN LHENSLAY_Fout LHENSLAY_Fin LPLTRBROYL_Fout LPLTRBROYL_Fin
 #> 1           0             0            0               0              0
 #>   LPLTROTH_Fout LPLTROTH_Fin rt_LHENSLAY rt_LPLTRBROYL rt_LPLTROTH NUTS2
-#> 1             0            0    1.348008        0.1236   0.2235585  BE32
+#> 1             0            0    1.987809     0.1706901   0.3584405  BE32
 #>      SYS02
 #> 1 86.40525
 ```

@@ -355,63 +355,67 @@ reproducing cows which mothered the fattening young bovines), we model a
 theoretical herd at equilibrium for each livestock category (i.e.,
 encompassing both off- and on-farm animals needed to maintain the
 observed on-farm animal numbers), using stocks, flows and rearing
-parameters of the farm. We call it the pseudo-herd. Note that for
-poultry, we consider off-farm animals negligible (e.g., the hens that
-generated the broilers) and hence neglect flows between categories.
+parameters of the farm. We call it the pseudo-herd. This is similar to
+the LCA approach which would add the environmental footprint of
+purchased animals and allocate part of the on-farm footprint to animals
+sold to be reared elsewhere. We chose the pseudoherd because it allows
+for an estimated environmental footprint of the end-product of these
+sold animals (e.g. kg pig meat instead of euros of piglet sold to be
+fattened elsewhere). Note that for poultry, we consider off-farm animals
+negligible (e.g., the hens that generated the broilers) and hence
+neglect flows between categories.
 
 #### Modeling farm rearing process
 
 To estimate the herd structure, we reproduce rearing processes with
 livestock categories of cattle, swine and poultry that we classify in
 three rearing stage: juveniles, fattening, or breeders
-([Figure 1](#fig-herd-flows)). Note that we consider only FADN livestock
-categories for which we have a least one animal in our whole dataset.
+([Figure 1](#fig-herd-flows)).
 
 ![](FADN_prod_flow_cattle.png)
 
 Figure 1: Rearing process charts for cattle, swine and poultry. For each
 livestock category, the corresponding rearing stage (i.e., juveniles in
 green, fattening in red, and breeders in blue) and the FADN code are
-mentioned in brackets.
+mentioned in brackets. Some heifers may go directly from LBOV1_2F to the
+breeding stage without transiting by the LHEIFBRE category. Where this
+happens, it artificially decreases the average residence time in the
+LHEIFBRE category, which should therefore be interpreted. On the other
+hand, it simplifies the expression of age at first calving (see section
+).
 
 While stocks are registered in the FADN for each livestock category
 (i.e., average, opening, closing, purchases, and sales numbers), flows
 of animals transiting through each livestock category are unknown. We
-considered the observed animal stock as:
-
-``` math
-Q_l = \frac{Q_l^{average} + ALU_l / LU_l}{2} \qquad(2)
-```
-
-where $`Q_l^{average}`$ is the average animal number reported in FADN,
-$`ALU_l`$ is the livestock-unit quantity, and $`LU_l`$ is the conversion
-coefficient from animals to livestock units for category $`l`$. Opening
-and closing animal numbers are not used in this calculation.
+consider the observed animal stock as the reported average number of
+animals (variable “AN”), when available, or the average livestock unit
+converted to animal numbers using the conversion coefficient otherwise.
 
 ##### Estimation of flows
 
 While flows between categories are unknown, outflows of the last rearing
-stages correspond to $`F^{out} = Q^{sales}`$ and serve as basis to
-calculate other flows, by tracing back flows upward the rearing process.
-Hence, using outflows of the last rearing stage as well as quantities
-registered in the FADN for each livestock category (i.e., average,
-opening, closing, purchases, and sales numbers), we estimate flows of
-animals transiting through each livestock category as:
+stages (e.g., LCOWDAIR, LBOV2) correspond to $`F^{out} = Q^{sold}`$ and
+serve as basis to calculate other flows, by tracing back flows upward
+the rearing process ([Figure 1](#fig-herd-flows)). Hence, using outflows
+of the last rearing stage as well as quantities registered in the FADN
+for each livestock category (i.e., average, opening, closing, purchases,
+and sales numbers), we estimate flows of animals transiting through each
+livestock category as:
 
 ``` math
-F_{l}^{in} = Q_{l}^{purchases} + \Delta \text{Stock}_{l} + F_{l}^{out}
+F_{l}^{in} = \Delta \text{Stock}_{l} + F_{l}^{out}
+ \qquad(2)
 ```
-{#eq-Fin}
 
 ``` math
 \Delta \text{Stock}_l = Q_{l}^{closing} - Q_{l}^{opening}
+ \qquad(3)
 ```
-{#eq-delta_stock}
 
 ``` math
-F_{l-1}^{out} = Q_{l-1}^{sales} + \sum_L (F_{l}^{in}  - Q_{l}^{purchases})
+F_{l-1}^{out} = Q_{l-1}^{sold} + \sum_{k \in L} (\max(0, F_{k}^{in} - Q_{k}^{purchases}))
+ \qquad(4)
 ```
-{#eq-Fout}
 
 where $`F`$ are flows $`in`$ or $`out`$ the considered livestock
 category $`l`$ (encompassing all animals entering or leaving the
@@ -439,7 +443,7 @@ t_{l} = \frac{\bar{Q}_{l}}{\frac{F_l^{in}+F_l^{out}}{2}}
 
 where $`t`$ is the average time an animal spends in the livestock
 category $`l`$ (in years), $`Q_{l}`$ is the observed animal stock (see
-[Equation 2](#eq-Qobs)) in the farm and $`F_{l}`$ are in- and outflows.
+**?@eq-Qobs**) in the farm and $`F_{l}`$ are in- and outflows.
 
 We also estimate the number of offspring per female breeder per year as:
 
@@ -451,41 +455,61 @@ Offsprings = \frac{F_{j}^{in} - Q_j^{purchases}}{\bar{Q}_{b}}
 where $`F_{j}`$ and $`Q_j`$ are juvenile flow and number of animals, and
 $`Q_b`$ are breeder numbers of animals.
 
-For cattle, we also estimate the average age at first calving as the
-average of the minimal age (i.e., 1 or 2 y.o.) plus residence time in
-may-have-but-have-not-yet-calved breeding categories (e.g., breeding
-part of the female bovine between 1 and 2 y.o. and heifers for breeding
-which are \>2 y.o.) weighted by the observed number of animals.
+For cattle, we also estimate the average age at first calving which,
+thanks to our artefactual assumption that all heifers go through the
+LHEIFBRE category, is simplified to:
+
+``` math
+ \text{age_at_first_calving} = \frac{(1 + t_{LBOV1\_2F}) \cdot \bar{Q}_{LBOV1\_2F} + (2 + t_{LHEIFBRE}) \cdot \bar{Q}_{LHEIFBRE}}{\bar{Q}_{LBOV1\_2F} + \bar{Q}_{LHEIFBRE}}
+```
 
 In some farms, some livestock categories have zero quantity (e.g., a pig
 fattener without piglets and sows), preventing the estimation of
 associated rearing parameters. When the rearing parameter is not
-available or infinite, we replace the missing value by a reference value
-based on our data. We estimate reference values for each rearing
-parameter as the median in farms of the same NUTS2 where the livestock
-category is present when at least 15 such farms are available.
-Otherwise, we use the reference median for that parameter (see below).
+available or infinite, we replace the missing value by the corresponding
+median in farms of the same NUTS2 where the livestock category is
+present when at least 15 such farms are available. Otherwise, we use the
+reference median for that parameter (see below).
 
-##### Reference median and thresholds for rearing parameters
+##### Reference median and outlier handling for rearing parameters
 
-We estimate reference median and thresholds below and above which a
-value is considered aberrant (see `pseudoherd_reference_table.R`). Lower
-and upper thresholds correspond to 1st, 5th, or 10th and 90th, 95th, or
-99th percentiles, respectively, of the considered rearing parameter
-distribution, depending on the stringency desired. The desired
-stringency is graphically estimated by examining the distribution of the
-rearing parameter and identifying outliers visually. Note that the
-maximum threshold for categories whose age is specified is logically
-determined by this definition (e.g., female bovine between 1 and 2 y.o.
-have a maximum residence time of 1). When a value is below or above
-these thresholds, we replace the aberrant value by the inferior or
-superior threshold, respectively.
+Rearing parameters used throughout the pseudo-herd estimation (turnover
+rates, time to first calving, offspring rate; see
+[Section 5.1.1.2](#sec-method-practices-rearing-param) and
+**?@sec-method-practices-livestock-mixed-cat**) cannot be estimated for
+every farm (e.g., a zero-quantity category) and can take unrealistic
+values when flows are poorly reported. For each parameter, non-finite
+and missing values are replaced by a reference value: the median value
+of that parameter among reference farms of the same NUTS2 region, or, if
+that NUTS2 has fewer reference farms than a minimum threshold (i.e., 15
+farms), the reference median
+([Section 5.1.1.3](#sec-ref-rearing-param)). The resulting value
+(observed or imputed) is then clipped to a parameter-specific
+`[threshold_down, threshold_up]` interval derived from the pan-European
+reference distribution ([Section 5.1.1.3](#sec-ref-rearing-param)).
+Lower and upper thresholds correspond to 1st, 5th, or 10th and 90th,
+95th, or 99th percentiles, respectively, of the considered rearing
+parameter distribution, depending on the stringency desired. The desired
+stringency is determined by examining the distribution of the rearing
+parameter and identifying outliers visually. Note that the maximum
+threshold for categories whose age is specified is logically determined
+by this definition (e.g., female bovine between 1 and 2 y.o. have a
+maximum residence time of 1).
 
 The reference medians and thresholds themselves are pre-computed once,
 from the pan-European FADN data over 20XX-20XX, and bundled with the
 package as the `reference_rearing_param` dataset
 (`inst/scripts/pseudoherd_reference_table.R`); they are not recomputed
 from the farms being processed.
+
+This correction is applied once to the primary rearing parameters
+(computed from raw animal flows) and a second time to the rearing
+parameters of mixed categories (computed from the subdivision step of
+**?@sec-method-practices-livestock-mixed-cat**, and therefore depending
+on the first correction). XX Je comprends pas le besoin d’appliquer une
+deuxième fois. Je ne comprends même pas en quoi consiste l’application
+du filtre la deuxième fois : les flux, offspring, etc. ne sont pas
+recaclulés, donc qu’est-ce que tu clippes ?XX
 
 ##### Subdivision: estimation in mixed categories
 
@@ -497,12 +521,12 @@ below two y.o. are not ([Figure 1](#fig-herd-flows)). In such mixed
 category, only the number of animals sold are differentiated between
 sales for slaughtering and those for rearing. We consider that sales for
 rearing are for breeding purposes and that sales for slaughter are
-fattened animals (i.e., $`Q_{B}^{sales}`$ and $`Q_{F}^{sales}`$,
+fattened animals (i.e., $`Q_{B}^{sold}`$ and $`Q_{F}^{sold}`$,
 respectively; see section Animal products). For other numbers (i.e.,
 observed, average, opening, closing, and purchases) in these mixed
 categories, we distinguish animals going to be fattened from those going
 to be breeders based on their proportion in the downward flow of animals
-(see Eq. [Equation 3](#eq-mixed_cat) for an example calculation of the
+(see Eq. [Equation 5](#eq-mixed_cat) for an example calculation of the
 observed number of animals for fattening). For the mixed category
 LBOV1_2F, the downward fattening flow consists of slaughter sales from
 that category plus the inflow to LHEIFFAT not explained by purchases.
@@ -510,68 +534,107 @@ The downward breeder flow is the remaining outflow from LBOV1_2F.
 
 ``` math
 \begin{aligned}
-F_{F,l}^{down} &= Q_{l,\mathrm{slaughter}}^{sales}
-  + F_{l+1}^{in} - Q_{l+1}^{purchases} \\
-F_{B,l}^{down} &= F_l^{out} - F_{F,l}^{down} \\
-\bar{Q}_{F,l} &= \bar{Q}_{l} \cdot
-  \frac{F_{F,l}^{down}}{F_{F,l}^{down} + F_{B,l}^{down}} \\
-\bar{Q}_{B,l} &= \bar{Q}_{l} \cdot
-  \frac{F_{B,l}^{down}}{F_{F,l}^{down} + F_{B,l}^{down}}
+F_{f,l}^{out} &= Q_{l,\mathrm{slaughter}}^{sold}
+  + F_{f}^{in} - Q_{f}^{purchases} \\
+F_{b,l}^{out} &= F_{fb,l}^{out} - F_{f,l}^{out} \\
+\bar{Q}_{f,l} &= \bar{Q}_{l} \cdot
+  \frac{F_{f,l}^{out}}{F_{f,l}^{out} + F_{b,l}^{out}} \\
+\bar{Q}_{b,l} &= \bar{Q}_{l} \cdot
+  \frac{F_{b,l}^{out}}{F_{f,l}^{out} + F_{b,l}^{out}}
 \end{aligned}
- \qquad(3)
+ \qquad(5)
 ```
 
-where $`F_{F,l}^{down}`$ and $`F_{B,l}^{down}`$ are inferred downward
+where $`F_{f,l}^{out}`$ and $`F_{b,l}^{out}`$ are inferred downward
 flows from mixed category $`l`$ into the fattening and breeder pathways,
-respectively. For LBOV1_2F, $`l+1`$ is LHEIFFAT. The observed stocks are
-split in proportion to these flows; this allocation does not use
-downstream stocks divided by residence times.
+respectively (see section XX les renvois n’ont pas l’air de fonctionner.
+Par ailleurs, il faut garder une notation cohérente. J’ai fait des
+changements en ce sens, mais c’est toujours pas parfait : ça ne
+correspond pas aux noms de variables de la figure avec les flux. Assurez
+cette cohérenceXX). For LBOV1_2F, $`l+1`$ is LHEIFFAT. The observed
+stocks are split in proportion to these flows; this allocation does not
+use downstream stocks divided by residence times.
+
+#### Restrain herd animals to farm activities
+
+We allocate observed animals between different farm activities (i.e.,
+milk, meat, and eggs).
+
+##### Cattle
+
+**Cattle milk activity** For cattle, we first estimate animals involved
+in the dairy herd with Equation [Equation 6](#eq-restrain_herd_act). We
+consider that farmers will prioritize the renewal of dairy cows and thus
+estimate which animals are needed to maintain the dairy herd as follows:
+
+``` math
+\bar{Q}_{l-1, \; \text{milk}} = \min(\bar{Q}_{l-1}, t_{l-1} \cdot \frac{\bar{Q}_{l, \; \text{milk}} }{t_{l}})
+ \qquad(6)
+```
+
+Hence, the number of dairy cows (`LCOWDAIR`) fully determines the
+renewal chain. All dairy cows are attributed to the milk activity, and
+the renewal categories — heifers for breeding (`LHEIFBRE`) and the
+breeding share of `LBOV1_2F` — are derived from the dairy-cow turnover
+rate and their own turnover rate ([Equation 6](#eq-restrain_herd_act));
+juveniles (`LBOV1`) needed to generate these future breeders are derived
+similarly, considering that the first rearing stage of `LBOV1` leading
+to `LBOV1_2F` breeders has, by definition, a residence time of 1 year.
+
+The observed number of animals involved in the milk activity
+($`\bar{Q}_{l,\;milk}`$,
+[`f_herd_activities()`](https://sarah-huet.github.io/FADN2Footprint/reference/f_herd_activities.md))
+are capped so that they never exceed a category’s actual on-farm stock.
+
+**Cattle meat activity.** We consider all additional cattle (i.e., not
+needed for the milk activity) as part of the meat activity (e.g.
+additional calves spawned from dairy cows).
+
+##### Swine
+
+For swine, all animals are involved in the meat activity.
+
+##### Poultry
+
+For poultry, we consider that all animals needed in the production of
+either eggs (i.e., laying hens) or meat (i.e., broilers and other
+poultry) are present on-farm, the pseudo-herd thus equaling the herd.
+
+##### Sheep
+
+For sheep, we assume that a ewe produce 255 l/year in France (CAP2ER,
+2025) and thus estimate the number of ewes involved in the milk activity
+as $`Qobs_{milk} = round(prod_t / 0.255)`$ (where $`prod_t`$ is the milk
+production in tonnes and round gives the closest integer). We assign at
+least one ewe to the milk activity if the farm has any milk production,
+even if it is below 122.5 l/year.
+
+As for cattle, all other ewes (LEWEBRE) and sheeps (LSHEPOTH) are
+assigned to the meat activity.
+
+##### Goats
+
+For goats, all animals are involved in the milk activity.
 
 #### Estimation of pseudo-herd
 
-When considering only on-farm animals, one can miss the whole impact of
-a production. For instance, dairy cows spawn more calves than needed to
-renew the dairy herd and these additional calves can be slaughtered to
-produce veal or raised longer to produce beef. Similarly, beef comes
-from bovine animals that were once calves spawned from suckler cows: the
-beef impact should hence encompass the slaughtered bovine impact as well
-as the calve and suckler cow ones, even when these are not present on
-the same farm. The pseudo-herd accounts for all animals involved in a
-specific activity (e.g., slaughtered bovine, calves and suckler cows for
-beef; fattening pigs, piglets and breeding sows for pork; etc.), whether
-they are present on-farm or not (i.e., off-farm).
+When considering only on-farm animals, one can miss a substantial part
+of the impact of a production. For instance, beef comes from bovine
+animals that were once calves spawned by suckler cows: the beef impact
+should hence encompass the slaughtered bovine impact as well as the
+calve and suckler cow ones, even when these are not present on the same
+farm. Similarly, dairy cows spawn more calves than needed to renew the
+dairy herd and these additional calves are slaughtered to produce veal
+or raised longer to produce beef: some of the impact of dairy cows
+should therefore be attributed to beef or veal meat, even if they are
+not raised on the farm.
 
-##### Restrain pseudo-herd animals to farm activities
-
-First, we estimate animals involved in each activity (i.e., milk, eggs,
-and meat).
-
-For cattle, we first estimate animals involved in the dairy herd with
-Equation **?@eq-restrain_herd_act**. We consider all additional cattle
-as part of the meat activity (e.g. additional calves spawned from dairy
-cows).
-
-``` math
-\sum \bar{Q}_{l-1, \; \text{milk}} = \sum (\frac{t_{l-1} \cdot \bar{Q}_{l-1}}{\bar{Q}_{l-1}}) \cdot \frac{\bar{Q}_{l, \; \text{milk}} }{t_{l}}
-```
-{#eq-restrain_herd_act}
-
-For swine, we consider all animals as involved in the meat activity. For
-poultry, we consider that all animals needed in the production of either
-eggs (i.e., laying hens) or meat (i.e., broilers and other poultry) are
-present on-farm, the pseudo-herd thus equaling the herd. For sheep, we
-assume that a ewe produce 255 l/year in France (CAP2ER, 2025) and thus
-estimate the number of ewes involved in the milk activity as
-$`Qobs_{milk} = round(prod_t / 0.255)`$ (where $`prod_t`$ is the milk
-production in tonnes and round gives the closest integer). We assign at
-least one ewe to the milk activity if the farm has any milk production,
-even if it is below 122.5 l/year. All other ewes are assigned to the
-meat activity. For goats, we assign all animals to the milk activity.
-
-Second, we estimate the pseudo herd by calculating the balanced number
-of animals (see next section).
-
-##### Balanced number of animals
+The pseudo-herd includes all animals involved in a specific activity
+(e.g., slaughtered bovine, calves and suckler cows for beef; fattening
+pigs, piglets and breeding sows for pork; etc.), whether they are
+present on-farm or not (i.e., off-farm). We estimate the pseudo herd by
+calculating the number of animals needed to sustain the herd, as
+follows.
 
 To estimate the total number of both on- and off-farm animals involved
 in the rearing process, we compute what would be the herd at equilibrium
@@ -579,23 +642,59 @@ based on the actual stock in each rearing stage (i.e., juveniles ,
 fattening or breeders), and the rearing parameters already estimated
 ([Section 5.1.1.2](#sec-method-practices-rearing-param)).
 
-Equilibrium values estimated based on fattening quantities can only be
-estimated by going upwards (the fattening stage being a “dead-end”
-without downward stages). For the same reason, equlibrium fattening
-quantities based on other categories can only be estimated by going
-downwards. However, for estimating breeders based on juveniles or
-vice-versa, we could in principle go both ways. We choose the way with
-the fewest number of parameters, that is in both cases using the number
-of offspring per breeder and per year (upwards when estimating breeders
-based on juveniles, and downwards when estimating juveniles based on
-breeders).
+xxEquilibrium values estimated based on fattening quantities can only be
+estimated by going upwards (i.e. how many calves are necessary to
+sustain this number of fattening animals?), because the fattening stage
+is a “dead-end” without downward stages. For the same reason,
+equilibrium fattening quantities based on other categories can only be
+estimated by going downwards. However, for estimating breeders based on
+juveniles or vice-versa, we could in principle go both ways. We choose
+the way with the fewest number of parameters, that is in both cases
+using the number of offspring per breeder and per year (upwards when
+estimating breeders based on juveniles, and downwards when estimating
+juveniles based on breeders).xx
 
-For cattle, juveniles can either move downwards to another rearing stage
-or be slaughtered as veal. Estimated equilibrium fattening quantities
-involving the juvenilestage are therefore adjusted by the ratio of
-calves sold for rearing to total juvenile outflow,
-$`Q_{LBOV1}^{rearing} / F_{LBOV1}^{out}`$, when juvenile outflow is
-positive ([Table 3](#tbl-pseudoherd_eq)).
+#### Cattle
+
+**Cattle milk activity.** There can never be too few dairy cows to
+sustain the herd, because our subdivision procedure between milk and
+meat has already allocated excess juveniles or fattening animals to the
+meat activity. The pseudo-herd equilibrium quantities
+($`\widehat{Q}_{l,\;milk}`$,
+[`f_pseudoherd_cattle()`](https://sarah-huet.github.io/FADN2Footprint/reference/f_pseudoherd_cattle.md))
+are therefore computed upward from dairy cows, with the very same
+equations than for restraining activities but **without** the cap on
+observed number of animals ([Section 5.1.2.1](#sec-restrain-cattle)):
+
+``` math
+\widehat{Q}_{l-1, \; \text{milk}} = t_{l-1} \cdot \frac{\bar{Q}_{l, \; \text{milk}} }{t_{l}}
+```
+
+As a result, $`\widehat{Q}_{l,\;milk}`$ can exceed
+$`\bar{Q}_{l,\;milk}`$ for the renewal categories whenever a farm does
+not raise, on-farm, all of the heifers and calves required to renew its
+own dairy herd — these additional animals constitute the off-farm part
+of the dairy pseudo-herd.
+
+**Cattle meat activity.**
+
+For the meat pseudo-herd, the juvenile stage comprises `LBOV1`; the
+fattening stage comprises `LBOV1_2M`, `LBOV2`, `LHEIFFAT`, `LHEIFBRE`,
+and both pathway shares of `LBOV1_2F`. Only cows that have calved
+(`LCOWOTH` and `LCOWDAIR`) are breeders. Dairy cows provide offspring
+for the meat herd, while any additional breeders are allocated to
+`LCOWOTH`. The offspring rate is calculated per cow that has calved.
+
+For cattle involved in the meat activity, juveniles can either move
+downwards to another rearing stage or be slaughtered as veal. Estimated
+equilibrium fattening quantities involving the juvenile stage are
+therefore adjusted by the ratio of calves destined rearing to total
+juvenile outflow, $`(Q_{LBOV1}^{rearing}) / F_{LBOV1}^{out}`$, when
+juvenile outflow is positive ([Table 3](#tbl-pseudoherd_eq)). Where
+$`Q_{LBOV1}^{rearing}`$ is not specified, it is obtained by applying the
+average fraction $`Q_{LBOV1}^{rearing}/Q_{LBOV1}^{sold}`$ at NUTS2 level
+(or at EU level if fewer than 15 farms at NUTS2) to the observed
+farm-level $`Q_{LBOV1}^{sold}`$.
 
 |  | 
 ``` math
@@ -611,24 +710,24 @@ positive ([Table 3](#tbl-pseudoherd_eq)).
 | 
 ``` math
 \bar{Q}_{j}
-``` | — | 
+``` | —^(\*) | 
 ``` math
-t_f \cdot \left(\frac{\bar{Q}_{j}}{t_j}\right)
+t_f \cdot \left(\frac{\bar{Q}_{j}}{t_j}\right) \cdot adj_{\text{veal}}
 ```
 ^(\*) | 
 ``` math
-\frac{\bar{Q}_{j}}{t_j} \cdot \frac{1}{\text{Offsprings}} - Q_{LCOWDAIR}
-```
-^(†) |
+ \left( \frac{\bar{Q}_{j, meat}}{t_{j, meat}} + \frac{\bar{Q}_{j, milk}}{t_{j,milk}} \right) \cdot \frac{1}{\text{Offsprings}} - \bar{Q}_{LCOWDAIR}
+``` |
 | 
 ``` math
 \bar{Q}_{f}
 ``` | 
 ``` math
-t_j \cdot \left(\frac{\bar{Q}_{f}}{t_f}\right)
-``` | — | 
+t_j \cdot \left(\frac{\bar{Q}_{f}}{t_f}\right) \cdot \left(\frac{1}{adj_{\text{veal}}}\right)
+```
+^(\*) | —^(\*) | 
 ``` math
-\frac{\bar{Q}_{f}}{t_f} \cdot \frac{1}{\text{Offsprings}}
+\left( \frac{\bar{Q}_{f, meat}}{t_{f, meat}} + \frac{\bar{Q}_{f, milk}}{t_{f,milk}} \right) \cdot \frac{1}{\text{Offsprings}} - \bar{Q}_{LCOWDAIR}
 ``` |
 | 
 ``` math
@@ -636,13 +735,13 @@ t_j \cdot \left(\frac{\bar{Q}_{f}}{t_f}\right)
 ``` | 
 ``` math
 t_j \cdot \bar{Q}_{b} \cdot \text{Offsprings}
-``` | 
+```
+^(\*) | 
 ``` math
-t_f \cdot \bar{Q}_{b} \cdot \text{Offsprings}
+t_f \cdot \bar{Q}_{b} \cdot \text{Offsprings} \cdot adj_{\text{veal}}
 ```
 ^(\*) | — |
-| ^(\*) For cattle, equilibrium fattening quantities estimated from juveniles or breeders are multiplied by the ratio of calves not sold for slaughter to total juvenile outflow: $`\frac{(F_{LBOV1}^{out} - Q_{LBOV1}^{slaughter})}{F_{LBOV1}^{out}}`$, when juvenile outflow is positive. |  |  |  |
-| ^(†) For cattle, subtract observed dairy cows ($`Q_{LCOWDAIR}`$) from breeder equilibrium estimated from juveniles because dairy cows are included in the breeder quantity. |  |  |  |
+| ^(\*) $`\text{adj_veal} = \frac{Q_{LBOV1}^{rearing}}{F_{LBOV1}^{out}}`$, if species is bovine and $`F_{LBOV1}^{out} > 0`$, and 1 otherwise. |  |  |  |
 | **Notation:**   $`t`$ = residence time in the category;   $`\bar{Q}`$ = observed number of animals;   $`\widehat{Q}`$ = estimated number of animals;   $`\{j,f,b\}`$ = rearing stage (i.e., juveniles, fattening or breeders);   $`\text{Offsprings}`$ = number of offspring per breeder |  |  |  |
 
 \(a\)
@@ -651,133 +750,123 @@ Table 3: Equations to estimate theoretical equilibrium stocks of meat
 pseudo-herds (cattle meat, sheep meat, swine, poultry) from the number
 of on-farm animals Q (encompassing stocks and sales for slaughter) and
 rearing parameters (i.e., times and offspring number) depending on the
-rearing stage (i.e., juveniles, fattening or breeders).
+rearing stage (i.e., juveniles, fattening or breeders). NB : the
+“fattening” stage includes all animals of intermediate age,
+notwithstanding whether they will ultimately be slaughtered for meat or
+reach the next stage as breeders. For cattle, $`\bar{Q}_b`$ and
+$`\widehat{Q}_b`$ include observed dairy cows; only the gap above the
+observed total is allocated to additional suckler cows.
 
 For each rearing stage $`s`$ containing several livestock categories
 (i.e., fattening or breeders), we first aggregate the on-farm quantities
-attributed to the activity of interest ([Equation 4](#eq-Qobs-stage)).
+attributed to the activity of interest ([Equation 7](#eq-Qobs-stage)).
+
+``` math
+\bar{Q}_{s} = \sum_{l=1}^{L_s} \bar{Q}_{l,\;meat}
+ \qquad(7)
+```
+
+where $`L_s`$ is the number of livestock categories within stage $`s`$
+and $`\bar{Q}_{l,\;meat}`$ is the observed quantity of animals in
+category $`l`$ attributed to meat production.
+
 For breeders, where a given animal cannot go through different
 categories, the stage-level residence time $`t_s`$ is trivially the
 weighted average of the residence times of its categories. For fattening
-bovine however, the rearing stage is decomposed into its four possible
+bovine however, the rearing stage is decomposed into its five possible
 pathways
-(`LBOV1_2F -> slaughter, LBOV1_2F -> LHEIFFAT -> slaughter, LBOV1_2M -> slaughter, and LBOV1_2M -> LBOV2 -> slaughter)`
-. The stage-level residence time $`t_s`$ is then the weighted average
+(`LBOV1_2M -> slaughter, LBOV1_2M -> LBOV2 -> slaughter, LBOV1_2F -> slaughter, LBOV1_2F -> LHEIFFAT -> slaughter, LBOV1_2F -> LHEIFBRE -> breeder`).
+The stage-level residence time $`t_s`$ is then the weighted average
 residence time per pathway
 ([`f_pseudoherd_cattle()`](https://sarah-huet.github.io/FADN2Footprint/reference/f_pseudoherd_cattle.md),
 variables `Qobs_j`, `Qobs_f`, `Qobs_b`, `rt_j`, `rt_f`).
 
-XX provide the correct equations.
+\$\$
 
-``` math
-\bar{Q}_{s} = \sum_{l=1}^{L_s} \bar{Q}_{l,\;meat}
- \qquad(4)
-```
+t_f = (t\_{LBOV1_2M}^{slaughter} \* Q^{slaughter}*{LBOV1_2M} + (1 +
+t*{LBOV2}) \* (F^{out}*{LBOV1_2M} - Q^{slaughter}*{LBOV1_2M}) +
+t\_{LBOV1_2F_fattening}^{slaughter} \* Q^{slaughter}*{LBOV1_2F} + (1 +
+t*{LHEIFFAT}) \* (F^{out}*{LBOV1_2F_fattening} -
+Q^{slaughter}*{LBOV1_2F}) + (1 + t\_{LHEIFBRE}) \*
+F^{out}*{LBOV1_2F_breeding} ) / (F^{out}*{LBOV1_2M} +
+F^{out}\_{LBOV1_2F})
 
-**Reference rearing stage.** As stated above, the stage used as
-reference to derive equilibrium quantities is the stage whose observed
-quantity $`\bar{Q}_s`$ is larger as what would be implied by each of the
-two other stages (in the code, this is obtained by selecting the rearing
-stage with the highest observed-to-equilibrium ratio). XX quelle règle
-en cas d’égalité ? Le plus haut dans la chaîne gagne ? A préciser
+\$\$
 
-XX pour le paragraphe suivant : la première équation est celle dont on a
-besoin plus haut, mais en l’état elle est mal définie. Reprendre le
-concept des pathways pour que ça soit clair. Le seconde équation me
-semble inutile (déjà plus haut dans le tableau).
+where $`t_f`$ is the stage-level residence time for fattening bovine,
+$`t_{LBOV1\_2M}^{slaughter}`$ is the residence time for the pathway
+`LBOV1_2M -> slaughter`, $`1 + t_{LBOV2}`$ is the residence time for the
+pathway `LBOV1_2M -> LBOV2 -> slaughter`,
+$`t_{LBOV1\_2F\_fattening}^{slaughter}`$ is the residence time for the
+pathway `LBOV1_2F -> slaughter`, $`1 + t_{LHEIFFAT}`$ is the residence
+time for the pathway `LBOV1_2F -> LHEIFFAT -> slaughter`,
+$`1 + t_{LHEIFBRE}`$ is the residence time for the pathway
+`LBOV1_2F -> LHEIFBRE -> breeder`, $`Q^{slaughter}_{LBOV1\_2M}`$ is the
+observed quantity of `LBOV1_2M` animals sold directly for slaughter,
+$`Q^{slaughter}_{LBOV1\_2F}`$ is the observed quantity of `LBOV1_2F`
+animals sold directly for slaughter, $`F^{out}_{LBOV1\_2M}`$ is the
+total outflow of `LBOV1_2M` animals, and $`F^{out}_{LBOV1\_2F}`$ is the
+total outflow of the `LBOV1_2F` animals
+([Section 5.1.1.4](#sec-mixed-categories)).
+
+As stated above, the stage used as reference to derive equilibrium
+quantities is the stage whose observed quantity $`\bar{Q}_s`$ is larger
+than what would be implied by each of the two other stages (in the code,
+this is obtained by selecting the rearing stage with the highest
+observed-to-equilibrium ratio). In case of a tie, fattening, as its the
+terminal rearing stage, is chosen as the reference.
 
 For cattle, this comparison — and the subsequent computation of
 $`\widehat{Q}_j`$, $`\widehat{Q}_f`$ and $`\widehat{Q}_b`$ following
 [Table 3](#tbl-pseudoherd_eq) — additionally accounts for animals sold
 directly for slaughter, which never reach the following rearing stage,
 through the estimation of the retention time for fattening animals
-([Equation 5](#eq-rt_f_cattle)) and through the estimation of the
-equilibrium quantity of fattening animals
-([Equation 6](#eq-remove-juv)).
+(**?@eq-rt_f_cattle**) and through the estimation of the equilibrium
+quantity of fattening animals ([Table 3](#tbl-pseudoherd_eq)). XX je
+comprends pas XX
 
-``` math
-\begin{aligned}
-t_f = ((t_{LBOV1\_2M}^{slaughter}) *
-        (Q^{slaughter}_{LBOV1\_2M} / (F^{out}_{LBOV1\_2M} + F^{out}_{LBOV1\_2F\_fattening})) +
-        (1 + t_{LBOV2}) *
-         (( (F^{out}_{LBOV1\_2M} - Q^{slaughter}_{LBOV1\_2M})) / (F^{out}_{LBOV1\_2M} + F^{out}_{LBOV1\_2F\_fattening})) +
-        (t_{LBOV1\_2F\_fattening}^{slaughter}) *
-         (Q^{slaughter}_{LBOV1\_2F} / (F^{out}_{LBOV1\_2M} + F^{out}_{LBOV1\_2F\_fattening})) +
-        (1 + t_{LHEIFFAT}) *
-        (( (F^{out}_{LBOV1\_2F\_fattening} - Q^{slaughter}_{LBOV1\_2F})) / (F^{out}_{LBOV1\_2M} + F^{out}_{LBOV1\_2F\_fattening}))
-        )
-\end{aligned}
- \qquad(5)
-```
+As the pseudo-herd can only be larger than, or equal to, what is
+actually observed on the farm, the equilibrium quantity of a stage is
+bounded below by its observed quantity
+($`\widehat{Q}_s \geq \bar{Q}_s`$) to remove any rounding errors.
 
-``` math
-remove_{juv} = \frac{LBOV1\_SSN}{F^{out}_{LBOV1}}
- \qquad(6)
-```
+**Sheep.** For sheep, we apply the same logic as for cattle. We first
+estimate the animals needed to renew the dairy ewes (`LEWEBRE`) among
+the other sheeps (`LSHEPOTH`, including juveniles and fattening animals)
+and allocate all other animals to the meat activity. Then, for sheep
+assigned to the meat activity, the equilibrium numbers are balanced
+using the observed counts, residence times, and breeder offspring rate.
 
-In every case, the equilibrium quantity of a stage is bounded below by
-its observed quantity ($`\widehat{Q}_s \geq \bar{Q}_s`$), as the
-pseudo-herd can only be larger than, or equal to, what is actually
-observed on the farm.
+**Swine.**
 
-**Cattle milk activity.** Contrary to the meat activity, the pseudo-herd
-for the milk activity does not require a comparison between rearing
-stages: the number of dairy cows (`LCOWDAIR`) fully determines the
-renewal chain. All dairy cows are attributed to the milk activity, and
-the renewal categories — heifers for breeding (`LHEIFBRE`) and the
-breeding share of `LBOV1_2F` — are derived from the dairy-cow turnover
-rate and their own turnover rate (**?@eq-restrain_herd_act**); juveniles
-(`LBOV1`) needed to generate these future breeders are derived
-similarly, considering that the first rearing stage of `LBOV1` leading
-to `LBOV1_2F` breeders has, by definition, a residence time of 1 year.
-
-The observed, on-farm milk quantities ($`\bar{Q}_{l,\;milk}`$,
-[`f_herd_activities()`](https://sarah-huet.github.io/FADN2Footprint/reference/f_herd_activities.md))
-are capped so that they never exceed a category’s actual on-farm stock.
-The pseudo-herd equilibrium quantities ($`\widehat{Q}_{l,\;milk}`$,
-[`f_pseudoherd_cattle()`](https://sarah-huet.github.io/FADN2Footprint/reference/f_pseudoherd_cattle.md))
-are computed with the very same equations but **without** this cap: as a
-result, $`\widehat{Q}_{l,\;milk}`$ can exceed $`\bar{Q}_{l,\;milk}`$ for
-the renewal categories whenever a farm does not raise, on-farm, all of
-the heifers and calves required to renew its own dairy herd — these
-additional animals constitute the off-farm part of the dairy
-pseudo-herd.
-
-**Swine.** For swine, we consider that all animals are involved in the
-meat activity. We infer the number of animals at equilibrium as for the
+For swine, we consider that all animals are involved in the meat
+activity. We infer the number of animals at equilibrium as for the
 cattle meat activity, with the juvenile stage ($`j`$) being the single
 category `LPIGLET`, the fattening stage ($`f`$) being the single
 category `LPIGFAT`, and the breeder stage ($`b`$) including `LSOWBRE`
-and `LPIGOTH`; `LPIGOTH` is treated as male breeders and cull sows.
+and `LPIGOTH`; all animals in `LPIGOTH`, which includes both male
+breeders and cull sows, are assumed to be male breeders.
 
-**Poultry.** For poultry, we consider breeders of broilers and juveniles
-of laying hens as negligible, hence equilibrium quantities equaling
-observed quantities.
+**Poultry.**
+
+For poultry, we consider breeders of broilers and juveniles of laying
+hens as negligible. There is therefore a single rearing stage, and no
+need to estimate equilibrium quantities.
 
 ##### Redistribution across livestock categories
 
-For the cattle meat activity, as each rearing stage encompasses several
-livestock categories, the stage-level equilibrium numbers
-($`\widehat{Q}_j`$, $`\widehat{Q}_f`$, $`\widehat{Q}_b`$) are finally
-redistributed across the individual livestock categories composing each
-stage
+For rearing stages with several livestock categories (e.g. fattening or
+breeding in the cattle meat activity), the stage-level equilibrium
+numbers ($`\widehat{Q}_f`$, $`\widehat{Q}_b`$) are redistributed across
+the individual livestock categories composing each stage
 ([`f_pseudoherd_cattle()`](https://sarah-huet.github.io/FADN2Footprint/reference/f_pseudoherd_cattle.md),
-section “Estimate balanced number of animals”).
+section “Estimate balanced number of animals” XX mettre un renvoi
+dynamiqueXX).
 
-For the juvenile stage (a single category, `LBOV1`), the full
-equilibrium gap is attributed directly to `LBOV1`:
-
-``` math
-\widehat{Q}_{LBOV1,\;meat} = \bar{Q}_{LBOV1,\;meat} + (\widehat{Q}_{j} - \bar{Q}_{j}) \qquad(7)
-```
-
-animals sold directly for slaughter are kept in
-$`\bar{Q}_{LBOV1,\;meat}`$, as they also generate meat (veal).
-
-For the fattening stage, which comprises several categories, the
-equilibrium gap is distributed proportionally to the share of each
-category $`l`$ in the *country-level* observed stock of its stage,
-weighted by each farm’s economic size (`SYS02`):
+For the fattening stage, the equilibrium gap is distributed
+proportionally to the share of each category $`l`$ in the
+*country-level* observed stock of its stage, weighted by each farm’s
+economic size (`SYS02`):
 
 ``` math
 share_{l} = \frac{\sum_{\text{farms}} \bar{Q}_{l} \cdot SYS02}{\sum_{\text{farms}} \bar{Q}_{s} \cdot SYS02}, \quad l \in L_s \qquad(8)
@@ -788,51 +877,15 @@ share_{l} = \frac{\sum_{\text{farms}} \bar{Q}_{l} \cdot SYS02}{\sum_{\text{farms
 ```
 
 This redistribution was preferred to one based on farm-level shares
-because sold calves may go to any farm in the country.
-
-The mixed category `LBOV1_2F` receives contributions from both the
-fattening and breeding shares:
-
-``` math
-\widehat{Q}_{LBOV1\_2F,\;meat} = \bar{Q}_{LBOV1\_2F,\;meat} + (\widehat{Q}_{f} - \bar{Q}_{f}) \cdot share_{LBOV1\_2F_{fattening}} + (\widehat{Q}_{b} - \bar{Q}_{b}) \cdot share_{LBOV1\_2F_{breeders}} \qquad(10)
-```
-
-##### Reference values and outliers handling for rearing parameters
-
-Rearing parameters used throughout the pseudo-herd estimation (turnover
-rates, time to first calving, offspring rate; see
-[Section 5.1.1.2](#sec-method-practices-rearing-param) and
-**?@sec-method-practices-livestock-mixed-cat**) cannot be estimated for
-every farm (e.g., a zero-quantity category) and can take unrealistic
-values when flows are poorly reported. For each parameter,
-[`f_herd_rearing_param_cattle()`](https://sarah-huet.github.io/FADN2Footprint/reference/f_herd_rearing_param_cattle.md)
-corrects these issues in two steps:
-
-1.  Non-finite values are first replaced by a reference value: the
-    median value of that parameter among reference farms of the same
-    NUTS2 region, or, if that NUTS2 has fewer reference farms than a
-    minimum threshold (i.e., 15 farms), the reference median (XX renvoi
-    para idoine). The resulting value (observed or imputed) is then
-    clipped to a parameter-specific `[threshold_down, threshold_up]`
-    interval derived from the pan-European reference distribution (XX
-    renvoi para idoine).
-2.  Any value still missing after this step (e.g., when no reference
-    value is available at all for that parameter) is replaced by a
-    weighted average computed directly from the current input sample, at
-    the YEAR × COUNTRY × NUTS2 level, falling back to YEAR × COUNTRY
-    ([`h_average_practices()`](https://sarah-huet.github.io/FADN2Footprint/reference/h_average_practices.md),
-    weighted by `SYS02`).
-
-This two-step correction is applied once to the primary rearing
-parameters (computed from raw animal flows) and a second time to the
-rearing parameters of mixed categories (computed from the subdivision
-step of **?@sec-method-practices-livestock-mixed-cat**, and therefore
-depending on the first correction).
+because sold calves may go to any farm in the country. For cattle
+breeders, the entire gap is allocated to `LCOWOTH`, even if no suckler
+cows are observed in the country sample.
 
 ##### Pseudo-herd feed and associated practices
 
 For each off-farm animal, we add the NUTS2 average of feed quantity and
-quality estimated from our test data set (see Section Feed).
+quality estimated from our test data set (see Section Feed). If not
+NUTS2 averages are available, we fall back to COUNTRY-level averages.
 
 ### Feed intake reconstruction
 

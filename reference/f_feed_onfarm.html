@@ -96,7 +96,7 @@ cached GHGE results are ignored and computations are re-run.</p></dd>
 feed line containing:</p><ul><li><p>traceability id columns (as in object@traceability$id_cols),</p></li>
 <li><p>FADN_code_letter (crop FADN code) and FADN_code_feed (mapped feed code),</p></li>
 <li><p>feed_type and Sailley_feed (feed naming used for feed tables),</p></li>
-<li><p>yield (crop yield, when available),</p></li>
+<li><p>yield (crop yield in tonnes of dry matter per hectare, when available),</p></li>
 <li><p>DM_t_livcat: produced feed dry matter (tonnes),</p></li>
 <li><p>GE_MJ_livcat, GE_kcal_livcat: gross energy totals for the produced feed,</p></li>
 <li><p>CP_t_livcat: crude protein (tonnes) contained in the produced feed,</p></li>
@@ -116,19 +116,23 @@ crosswalk (data_extra$Sailley_2021_feed_flows) restricted to flows marked
 as produced on farm, then allocate on‑farm crop feed to livestock
 categories in proportion to the theoretical crop demand (th_DMI_t_livcat_y);</p></li>
 <li><p>attach average feed quality values (GE, CP, Ash) from feed tables
-(data_extra$feed_table_all_as_DM) aggregated by Sailley feed name and
+(data_extra$feed_table_all_as_fed) aggregated by Sailley feed name and
 compute per‑farm totals: DM_t_livcat, GE (MJ and kcal), CP_t_livcat, Ash_t_livcat;</p></li>
 <li><p>return a tibble with one (or more) rows per farm/crop/feed line containing
 the produced feed quantity and nutritional summaries.</p></li>
-</ul><p>Important assumptions and notes:</p><ul><li><p>Crop production values are considered to be reported in dry matter (DM).
-The function prints a message to this effect.</p></li>
+</ul><p>Important assumptions and notes:</p><ul><li><p>Crop production is treated as as-fed, except production imputed from
+Copernicus dry-matter forage yields. The yield is converted to dry matter
+using whole-crop references where available, or otherwise the existing
+crop-to-feed crosswalk. The latter can include processed feeds: for
+example, green maize is matched to grain maize and grass to dehydrated
+grass, so their dry matter fractions are approximations.</p></li>
 <li><p>The function assumes co‑products (e.g. oilseed meals, bran) are treated as
 purchased rather than produced on farm (see TODO in code). Only crops
 flagged as feed in data_extra$crops are considered.</p></li>
 <li><p>The theoretical ration is used only to allocate produced feed across
 livestock categories, not to change total on‑farm production quantities.</p></li>
 <li><p>The function depends on package data tables (data_extra$crops,
-data_extra$Sailley_2021_feed_flows, data_extra$feed_table_all_as_DM) and on
+data_extra$Sailley_2021_feed_flows, data_extra$feed_table_all_as_fed) and on
 the helper f_feed_theo_ration; these must be available in the package
 environment and compatible with the FADN2Footprint object structure.</p></li>
 </ul></div>

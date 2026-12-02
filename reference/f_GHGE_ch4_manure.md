@@ -130,8 +130,11 @@ Volatile solid excretion per animal per day is estimated as: \$\$VS =
   (dimensionless)
 
 The term \\\sum\_{S,k} MCF\_{S,k} \times AWMS\_{T,S,k}\\ is pre-computed
-from UNFCCC Table 3.B(a)s2 as a population-weighted mean across animal
-subcategories and climate regions within each country.
+using population and climate allocations from Table 3.B(a)s1 and
+management system shares and MCF values from Table 3.B(a)s2. The
+reported system shares are percentages of the total animal-subcategory
+population, so they are converted to within-region shares before
+weighting by regional population.
 
 ### Total Emissions
 
@@ -155,6 +158,15 @@ coefficient stored in
   countries are handled by population-weighted averaging. Adaptation for
   overseas territories or sub-national climate regions is not yet
   implemented (TODO).
+
+- An all-zero climate allocation is replaced by the average climate
+  distribution of other FADN categories in the same country and year.
+  Allocations are normalized to 100\\ for a positive management-system
+  share, or missing population sizes, make the country-year factor
+  unavailable. Missing MCF x AWMS factors use the preceding year's
+  factor for the same country and FADN category, or the mean for other
+  countries in the same year and category. A warning is issued when a
+  factor remains unavailable.
 
 - Digestibility (DE) values fall back to a cross-country
   population-weighted mean when country-specific UNFCCC submissions are

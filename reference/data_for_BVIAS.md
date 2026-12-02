@@ -91,7 +91,6 @@ fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
 #> ~~~ Building FADN2Footprint object ~~~
 #> Data for 1 farms have been gathered into a FADN2Footprint object.
 data_for_BVIAS(object = fadn_fict_obj, account_pseudoherd = FALSE)
-#> We consider that crop productions are recorded as dry matter.
 #> 0 observations have no livestock. They receive the average organic N input for farms that do not produce manure (see Methods).
 #> 0 observations have not enough N excretion from their livestock. They receive the minimum organic N threshold as a standard value (see Methods).
 #> 1 observations have too much N excretion from their livestock. They receive the maximum organic N threshold as a standard value (see Methods).
@@ -99,19 +98,12 @@ data_for_BVIAS(object = fadn_fict_obj, account_pseudoherd = FALSE)
 #> 
 #> Nitrogen fertilization variables are in ton of N ha-1.
 #> Using cached values stored in object@practices$crops$N_ferti.
-#> We consider that crop productions are recorded as dry matter.
-#> We consider that crop productions are recorded as dry matter.
 #> Using cached values stored in object@practices$herding$feed.
-#>           ID YEAR COUNTRY land_use_type FADN_code_letter      metric_code
-#> 1 FARM_01092 2017     BEL        arable            CWHTC   crop_diversity
-#> 2 FARM_01092 2017     BEL        arable            CWHTC          N_ferti
-#> 3 FARM_01092 2017     BEL        arable            CWHTC share_Nmin_ferti
-#> 4 FARM_01092 2017     BEL        arable            CWHTC       pesticides
-#> 5 FARM_01092 2017     BEL        arable            CWHTC          tillage
-#>          value ORGANIC          max x_norm
-#> 1    0.0000000   FALSE           NA      0
-#> 2 2543.5050083   FALSE 2543.5050083      1
-#> 3    0.9541548   FALSE    0.9541548      1
-#> 4  945.1703064   FALSE  945.1703064      1
-#> 5 5385.3014061   FALSE 5385.3014061      1
+#> 1 out of 1 (100%) observations with non valid practices are discarded from the S4 object slots (see object@traceability$discarded_farms$problem).
+#> 
+#> Removed farms are stored in `object@traceability$discarded_farms`.
+#>  [1] ID               YEAR             COUNTRY          land_use_type   
+#>  [5] FADN_code_letter metric_code      value            ORGANIC         
+#>  [9] max              x_norm          
+#> <0 rows> (or 0-length row.names)
 ```

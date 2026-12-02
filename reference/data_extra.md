@@ -20,7 +20,7 @@ data_extra
 
 ## Format
 
-A named list of 15 tibbles:
+A named list of reference tables:
 
 - `country_names`:
 
@@ -91,9 +91,15 @@ A named list of 15 tibbles:
 - `feed_table_all_as_DM`:
 
   Feed nutritional composition table expressed on a dry matter (DM)
-  basis, used to build feed intake and allocation keys. Source: Tran, G.
-  (2002). *Tables of composition and nutritional values of feed
-  materials*. INRA/CIRAD/AFZ.
+  basis. Source: Tran, G. (2002). *Tables of composition and nutritional
+  values of feed materials*. INRA/CIRAD/AFZ.
+
+- `feed_table_all_as_fed`:
+
+  Feed nutritional composition table on an as-fed basis, including dry
+  matter percentage. Used for feed and crop-residue calculations.
+  Source: Tran, G. (2002). *Tables of composition and nutritional values
+  of feed materials*. INRA/CIRAD/AFZ.
 
 - `output`:
 
@@ -126,8 +132,7 @@ A named list of 15 tibbles:
 
 ## Source
 
-Built from `inst/ext_data/data_extra_FADN.xlsx` (package internal file),
-according to:
+Built from `inst/ext_data/data_extra_*.csv`, according to:
 
 - **French_FQS**: Corre, T., et al., 2023. Méthode de sirétisation ODR.
 
@@ -156,8 +161,9 @@ according to:
   agro-economic model AROPAj (report). INRAE-PSAE.
   [doi:10.17180/nxw3-3537](https://doi.org/10.17180/nxw3-3537) .
 
-- **feed_table_all_as_DM**: Tran, G., 2002. Tables of composition and
-  nutritional values of feed materials INRA CIRAD AFZ.
+- **feed_table_all_as_DM, feed_table_all_as_fed**: Tran, G., 2002.
+  Tables of composition and nutritional values of feed materials INRA
+  CIRAD AFZ.
 
 - **IPCC_default_values**: Gavrilova, O., et al., 2019. Chapter 10:
   Emissions from livestock and manure management. In: 2019 Refinement to
@@ -173,8 +179,7 @@ internal
 
 This dataset is intended for internal package use (lookups/parameters).
 Its structure may evolve as mappings and parameter sources are extended.
-The object is built from the Excel workbook
-`inst/ext_data/data_extra_FADN.xlsx` (one sheet per list element).
+The object is built from the CSV files in `inst/ext_data`.
 
 ## References
 
@@ -227,7 +232,7 @@ names(data_extra)
 #> [11] "NZ_feed_DE"                  "output"                     
 #> [13] "PKGC_N_ferti"                "PKGC_N_ferti_org"           
 #> [15] "PKGC_N_ferti_org_thresholds" "Sailley_2021_feed_flows"    
-#> [17] "yield_SAA_Agreste_2020"     
+#> [17] "yield_SAA_Agreste_2020"      "feed_table_all_as_fed"      
 
 # Quick structure check
 str(data_extra$crops)

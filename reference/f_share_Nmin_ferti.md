@@ -88,7 +88,6 @@ fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
 #> ~~~ Building FADN2Footprint object ~~~
 #> Data for 1 farms have been gathered into a FADN2Footprint object.
 f_share_Nmin_ferti(object = fadn_fict_obj)
-#> We consider that crop productions are recorded as dry matter.
 #> 1 observations have no livestock. They receive the average organic N input for farms that do not produce manure (see Methods).
 #> 0 observations have not enough N excretion from their livestock. They receive the minimum organic N threshold as a standard value (see Methods).
 #> 0 observations have too much N excretion from their livestock. They receive the maximum organic N threshold as a standard value (see Methods).

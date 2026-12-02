@@ -70,7 +70,8 @@ f_pseudoherd_sheep Estimate off-farm animals of the sheep herd"></head><body>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with rearing parameters and the pseudo herd (in number of heads)</p>
+    <p>A list with rearing parameters and a pseudo-herd tibble containing
+equilibrium animal numbers for milk and meat activities (in heads).</p>
     </div>
 
     <div class="section level2">
@@ -80,7 +81,7 @@ f_pseudoherd_sheep Estimate off-farm animals of the sheep herd"></head><body>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">mock_data</span><span class="op">$</span><span class="va">fadn_fict</span><span class="op">$</span><span class="va">YEAR</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">2017</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, ,</span></span>
 <span class="r-in"><span>  drop <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="va">fadn_fict_obj</span> <span class="op">=</span> <span class="fu"><a href="data_4FADN2Footprint.html">data_4FADN2Footprint</a></span><span class="op">(</span><span class="va">fadn_fict</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fadn_fict_obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="data_4FADN2Footprint.html">data_4FADN2Footprint</a></span><span class="op">(</span><span class="va">fadn_fict</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> FADN2Footprint has only been validated for cereals (TF14=15) and dairy farms (TF14=45).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     Results for other types may be unreliable. Consider filtering your data first.</span>
@@ -134,17 +135,15 @@ f_pseudoherd_sheep Estimate off-farm animals of the sheep herd"></head><body>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Data for 1 farms have been gathered into a FADN2Footprint object.</span>
 <span class="r-in"><span><span class="fu">f_pseudoherd_sheep</span><span class="op">(</span>object <span class="op">=</span> <span class="va">fadn_fict_obj</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $rearing_param</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           ID YEAR COUNTRY rt_LEWEBRE rt_LSHEPOTH offspring_LEWEBRE      rt_o</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 FARM_00002 2017     BEL       6.64   0.3557551        0.09986023 0.3557551</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   rt_b  offspring</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 6.64 0.09986023</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           ID YEAR COUNTRY rt_LEWEBRE rt_LSHEPOTH offspring_LEWEBRE rt_o</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 FARM_00002 2017     BEL   7.721649        0.35          1.025641 0.35</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       rt_b offspring</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 7.721649  1.025641</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $pseudoherd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 5</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ID         YEAR  COUNTRY FADN_code_letter Qeq_meat</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> FARM_00002 2017  BEL     LSHEPOTH                0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> FARM_00002 2017  BEL     LEWEBRE                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 7 variables: ID &lt;chr&gt;, YEAR &lt;chr&gt;, COUNTRY &lt;chr&gt;, FADN_code_letter &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   Qeq_milk &lt;lgl&gt;, Qeq_meat &lt;dbl&gt;, species &lt;chr&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

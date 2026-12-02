@@ -51,12 +51,13 @@ The package covers two main scopes of emissions and impacts:
   pseudo-herd, that is the complete herd consistent with the largest
   animal category: if fattening bovines are fewer than the expected
   number based on the number of suckling cows, fattening bovines are
-  added to the pseudo-herd, and vice versa. See XX for details.
+  added to the pseudo-herd, and vice versa. See the [pseudo-herd
+  method](https://sarah-huet.github.io/FADN2Footprint/articles/B1-method-practice-inference.html#sec-method-practices-pseudoherd)
+  for details.
 
-![System boundary diagram](FADN2Footprint_system_bound.png) XX Bizarre,
-le diagramme a disparu .. En tous les cas, il faudrait visualiser farm,
-pseudo-farm et pseudo-herd dessus. Je peux le faire si tu me donnes le
-ppt.
+![System boundary diagram](FADN2Footprint_system_bound.png)
+
+System boundary diagram
 
 ### Impact Allocation Strategy
 

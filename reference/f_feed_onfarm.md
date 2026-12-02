@@ -45,7 +45,8 @@ line containing:
 
 - feed_type and Sailley_feed (feed naming used for feed tables),
 
-- yield (crop yield, when available),
+- yield (crop yield in tonnes of dry matter per hectare, when
+  available),
 
 - DM_t_livcat: produced feed dry matter (tonnes),
 
@@ -80,17 +81,21 @@ The function implements the following main steps:
   (th_DMI_t_livcat_y);
 
 - attach average feed quality values (GE, CP, Ash) from feed tables
-  (data_extra\$feed_table_all_as_DM) aggregated by Sailley feed name and
-  compute per‑farm totals: DM_t_livcat, GE (MJ and kcal), CP_t_livcat,
-  Ash_t_livcat;
+  (data_extra\$feed_table_all_as_fed) aggregated by Sailley feed name
+  and compute per‑farm totals: DM_t_livcat, GE (MJ and kcal),
+  CP_t_livcat, Ash_t_livcat;
 
 - return a tibble with one (or more) rows per farm/crop/feed line
   containing the produced feed quantity and nutritional summaries.
 
 Important assumptions and notes:
 
-- Crop production values are considered to be reported in dry matter
-  (DM). The function prints a message to this effect.
+- Crop production is treated as as-fed, except production imputed from
+  Copernicus dry-matter forage yields. The yield is converted to dry
+  matter using whole-crop references where available, or otherwise the
+  existing crop-to-feed crosswalk. The latter can include processed
+  feeds: for example, green maize is matched to grain maize and grass to
+  dehydrated grass, so their dry matter fractions are approximations.
 
 - The function assumes co‑products (e.g. oilseed meals, bran) are
   treated as purchased rather than produced on farm (see TODO in code).
@@ -101,10 +106,10 @@ Important assumptions and notes:
   quantities.
 
 - The function depends on package data tables (data_extra\$crops,
-  data_extra\$Sailley_2021_feed_flows, data_extra\$feed_table_all_as_DM)
-  and on the helper f_feed_theo_ration; these must be available in the
-  package environment and compatible with the FADN2Footprint object
-  structure.
+  data_extra\$Sailley_2021_feed_flows,
+  data_extra\$feed_table_all_as_fed) and on the helper
+  f_feed_theo_ration; these must be available in the package environment
+  and compatible with the FADN2Footprint object structure.
 
 ## See also
 

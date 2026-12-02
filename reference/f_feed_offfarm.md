@@ -42,6 +42,8 @@ line containing:
 
 - feed_type and Sailley_feed (feed naming used for feed tables),
 
+- yield: average crop yield in tonnes of dry matter per hectare,
+
 - DM_t_crop: purchased feed dry matter (tonnes),
 
 - GE_MJ_crop, GE_kcal_crop: gross energy totals for the purchased feed,
@@ -79,7 +81,7 @@ The function executes the following sequence:
   conversion factor (expected to be supplied in th_feed tables);
 
 - attach average feed quality values (GE, CP, Ash) from feed tables
-  (data_extra\$feed_table_all_as_DM aggregated by Sailley feed) and
+  (data_extra\$feed_table_all_as_fed aggregated by Sailley feed) and
   compute per‑farm totals: DM_t_crop, GE (MJ and kcal), CP_t_crop,
   Ash_t_crop;
 
@@ -101,13 +103,18 @@ Important assumptions and notes:
 
 - The function depends on package data tables
   (data_extra\$Sailley_2021_feed_flows,
-  data_extra\$feed_table_all_as_DM) and on the helper
+  data_extra\$feed_table_all_as_fed) and on the helper
   f_feed_theo_ration; these must be present and consistent with the
   FADN2Footprint object.
 
-- Yields for purchased crops are not estimated here (TODO in code);
-  national average yields could be added in future versions to improve
-  traceability.
+- Purchased-feed yields use average FADN crop yields, assumed as-fed and
+  converted using whole-crop references where available or the existing
+  crop-to-feed crosswalk otherwise. Processed feeds in the crosswalk
+  provide approximate, not necessarily fresh-crop, dry matter fractions.
+  A warning identifies feed categories whose average yield excludes
+  crops without a dry matter reference. This does not imply that feed
+  dry matter content is missing: that is estimated separately from the
+  as-fed table.
 
 ## See also
 

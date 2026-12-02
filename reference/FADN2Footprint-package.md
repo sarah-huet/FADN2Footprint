@@ -21,6 +21,8 @@ Useful links:
 
 - <https://github.com/sarah-huet/FADN2Footprint>
 
+- <https://sarah-huet.github.io/FADN2Footprint/>
+
 - Report bugs at <https://github.com/sarah-huet/FADN2Footprint/issues>
 
 ## Author

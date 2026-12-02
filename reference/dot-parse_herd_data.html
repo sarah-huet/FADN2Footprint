@@ -130,8 +130,8 @@ coefficient.</p></dd>
 <dd><p><code>numeric</code>. Average livestock units (LU).</p></dd>
 
 <dt>Qobs</dt>
-<dd><p><code>numeric</code>. Observed number of animals (head), averaged
-across available stock variables.</p></dd>
+<dd><p><code>numeric</code>. Observed number of animals (head), taken from
+<code>AN</code> when available, otherwise derived from <code>ALU</code>.</p></dd>
 
 <dt>ON, CN</dt>
 <dd><p><code>numeric</code>. Opening and closing number of animals
@@ -195,11 +195,9 @@ from <code>data_extra$livestock</code> by <code>FADN_code_letter</code>.</p>
 
 <ul><li><p><code>ALU</code> (Average Livestock Units): retained from the input if
 available, otherwise computed as <code>AN × livestock_unit_coef</code>.</p></li>
-<li><p><code>Qobs</code> (Observed number of animals, head): estimated as the
-row-wise mean of <code>AN</code>, <code>ALU / livestock_unit_coef</code>,
-<code>ON</code>, and <code>CN</code>, ignoring <code>NA</code> values. This averaging
-strategy maximises data coverage across FADN datasets that report
-different subsets of these variables.</p></li>
+<li><p><code>Qobs</code> (Observed number of animals, head): taken from
+<code>AN</code> when available, otherwise calculated as
+<code>ALU / livestock_unit_coef</code>.</p></li>
 </ul><p>Records with <code>Qobs == 0</code> are removed.</p>
 </div>
 

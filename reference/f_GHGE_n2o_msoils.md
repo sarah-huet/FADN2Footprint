@@ -42,7 +42,9 @@ f_GHGE_n2o_msoils(object, overwrite = FALSE, return_components = FALSE, ...)
 
   Logical (default FALSE). If TRUE, return emissions and diagnostic
   calculation tables; N inputs are in kg N/year, raw N2O emissions in kg
-  N2O/year, and CO2-equivalent emissions in kg CO2-eq/year.
+  N2O/year, and CO2-equivalent emissions in kg CO2-eq/year. The activity
+  table includes `crop_dm_fraction_imputed`, indicating whether the mean
+  was substituted for a missing crop-specific fraction.
 
 - ...:
 
@@ -110,6 +112,16 @@ Activity data are assembled by joining:
   [`data_extra`](https://sarah-huet.github.io/FADN2Footprint/reference/data_extra.md)`$IPCC_default_values`,
   matched via `condition_species`; generic values are applied when
   crop-specific parameters are absent.
+
+- Crop dry matter fractions from the as-fed feed table. Whole-crop
+  references are preferred; other feed crops use the crop-to-feed
+  crosswalk, which may contain processed feeds. Broad categories use an
+  unweighted mean of their matched feed entries. For example, the
+  green-maize mapping uses grain maize and grassland mappings use
+  dehydrated grass; their fractions may not represent the moisture of
+  the harvested forage. For crops without a matching fraction, the
+  unweighted mean of all available crop-category fractions is used,
+  independently of the farm sample; this is a generic approximation.
 
 ### Nitrogen Input Variables
 
@@ -190,6 +202,10 @@ UNFCCC submissions (IPCC Table 11.3).
 
 - Residue removal and burning are currently assumed to be zero
   (\\Frac\_{remove} = 0\\; \\Frac\_{burn} = 0\\).
+
+- Copernicus-imputed forage yields are already dry matter. Other yields
+  are treated as as-fed and converted using the mapped or mean dry
+  matter fraction. A warning identifies crops using the mean.
 
 - The \\\frac{44}{28}\\ ratio converts kg N2O-N to kg N2O.
 

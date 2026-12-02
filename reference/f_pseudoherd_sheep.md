@@ -21,7 +21,8 @@ f_pseudoherd_sheep(object, overwrite = FALSE)
 
 ## Value
 
-A list with rearing parameters and the pseudo herd (in number of heads)
+A list with rearing parameters and a pseudo-herd tibble containing
+equilibrium animal numbers for milk and meat activities (in heads).
 
 ## Examples
 
@@ -31,7 +32,7 @@ fadn_fict <- mock_data$fadn_fict[
   which(as.numeric(mock_data$fadn_fict$YEAR) >= 2017)[1], ,
   drop = FALSE
 ]
-fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
+fadn_fict_obj <- data_4FADN2Footprint(fadn_fict)
 #> FADN2Footprint has only been validated for cereals (TF14=15) and dairy farms (TF14=45).
 #> 
 #>     Results for other types may be unreliable. Consider filtering your data first.
@@ -85,16 +86,14 @@ fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
 #> Data for 1 farms have been gathered into a FADN2Footprint object.
 f_pseudoherd_sheep(object = fadn_fict_obj)
 #> $rearing_param
-#>           ID YEAR COUNTRY rt_LEWEBRE rt_LSHEPOTH offspring_LEWEBRE      rt_o
-#> 1 FARM_00002 2017     BEL       6.64   0.3557551        0.09986023 0.3557551
-#>   rt_b  offspring
-#> 1 6.64 0.09986023
+#>           ID YEAR COUNTRY rt_LEWEBRE rt_LSHEPOTH offspring_LEWEBRE rt_o
+#> 1 FARM_00002 2017     BEL   7.721649        0.35          1.025641 0.35
+#>       rt_b offspring
+#> 1 7.721649  1.025641
 #> 
 #> $pseudoherd
-#> # A tibble: 2 × 5
-#>   ID         YEAR  COUNTRY FADN_code_letter Qeq_meat
-#>   <chr>      <chr> <chr>   <chr>               <dbl>
-#> 1 FARM_00002 2017  BEL     LSHEPOTH                0
-#> 2 FARM_00002 2017  BEL     LEWEBRE                 0
+#> # A tibble: 0 × 7
+#> # ℹ 7 variables: ID <chr>, YEAR <chr>, COUNTRY <chr>, FADN_code_letter <chr>,
+#> #   Qeq_milk <lgl>, Qeq_meat <dbl>, species <chr>
 #> 
 ```

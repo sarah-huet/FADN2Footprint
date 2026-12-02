@@ -199,16 +199,16 @@ f_feed_theo_ration(object = fadn_fict_obj)
 #> # A tibble: 63 × 15
 #>    ID         YEAR  COUNTRY FADN_code_letter species livestock_unit_coef  Qobs
 #>    <chr>      <chr> <chr>   <chr>            <chr>                 <dbl> <dbl>
-#>  1 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#>  2 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#>  3 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#>  4 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#>  5 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#>  6 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#>  7 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#>  8 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#>  9 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
-#> 10 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.374
+#>  1 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#>  2 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#>  3 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#>  4 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#>  5 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#>  6 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#>  7 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#>  8 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#>  9 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
+#> 10 FARM_00002 2017  BEL     LBOV1_2F         cattle                  0.7 0.748
 #> # ℹ 53 more rows
 #> # ℹ 8 more variables: Qobs_LU <dbl>, AROPAJ_DMI_t_LU_y <dbl>,
 #> #   th_total_DMI_t_livcat_y <dbl>, Sailley_livestock <chr>, Sailley_feed <chr>,
@@ -218,16 +218,16 @@ f_feed_theo_ration(object = fadn_fict_obj)
 #> # A tibble: 63 × 20
 #>    ID         YEAR  COUNTRY FADN_code_letter species livestock_unit_coef  Qobs
 #>    <chr>      <chr> <chr>   <chr>            <chr>                 <dbl> <dbl>
-#>  1 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#>  2 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#>  3 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#>  4 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#>  5 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#>  6 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#>  7 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#>  8 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#>  9 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
-#> 10 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.374
+#>  1 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#>  2 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#>  3 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#>  4 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#>  5 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#>  6 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#>  7 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#>  8 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#>  9 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
+#> 10 FARM_00002 2017  BEL     LBOV1_2F         grazing                 0.7 0.748
 #> # ℹ 53 more rows
 #> # ℹ 13 more variables: Qobs_LU <dbl>, AROPAJ_DMI_t_LU_y <dbl>,
 #> #   th_total_DMI_t_livcat_y <dbl>, Sailley_livestock <chr>, Sailley_feed <chr>,

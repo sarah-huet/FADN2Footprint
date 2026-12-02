@@ -73,19 +73,18 @@ filtered on cattle.
   respective category turnover rates.
 
 - **Meat**: on-farm animals are aggregated into three rearing stages —
-  juveniles (LBOV1), fattening (LBOV1_2M, LBOV2, LHEIFFAT, and the
-  fattening share of LBOV1_2F) and breeders (LHEIFBRE, LCOWOTH, LBOV1_2F
-  breeders share, plus LCOWDAIR as a source of offspring). Missing
-  turnover rates and offspring rates are replaced by NUTS2/country
-  average values (via h_average_practices). The rearing stage with the
+  juveniles (LBOV1), fattening (LBOV1_2M, LBOV2, LHEIFFAT, LHEIFBRE and
+  both shares of LBOV1_2F), and cows that have calved (LCOWOTH and
+  LCOWDAIR) as breeders. Missing turnover rates and offspring rates are
+  replaced by NUTS2 reference medians, falling back to overall medians
+  and clipped at reference thresholds. The rearing stage with the
   highest observed-to-equilibrium animal ratio (Q_max) is used as the
   reference to compute the equilibrium number of animals at each stage
   (Qeq_j_meat, Qeq_f_meat, Qeq_b_meat), accounting for direct sales of
   juveniles (LBOV1_SSN). These stage-level equilibrium numbers are then
   redistributed across individual livestock categories in proportion to
   their observed country-level share within each stage (share_Qobs),
-  with mixed categories (LBOV1_2F) split between their fattening and
-  breeding shares.
+  with both shares of LBOV1_2F allocated to the fattening stage.
 
 ## Examples
 
@@ -95,7 +94,7 @@ fadn_fict <- mock_data$fadn_fict[
   which(as.numeric(mock_data$fadn_fict$YEAR) >= 2017)[1], ,
   drop = FALSE
 ]
-fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
+fadn_fict_obj <- data_4FADN2Footprint(fadn_fict)
 #> FADN2Footprint has only been validated for cereals (TF14=15) and dairy farms (TF14=45).
 #> 
 #>     Results for other types may be unreliable. Consider filtering your data first.
@@ -149,26 +148,28 @@ fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
 #> Data for 1 farms have been gathered into a FADN2Footprint object.
 f_pseudoherd_cattle(object = fadn_fict_obj)
 #> $rearing_param
-#>           ID YEAR COUNTRY rt_LCOWDAIR rt_LCOWOTH rt_LBOV2 rt_LHEIFFAT
-#> 1 FARM_00002 2017     BEL    3.518269     2.4402  0.28125   0.6666667
+#>           ID YEAR COUNTRY rt_LCOWDAIR rt_LCOWOTH  rt_LBOV2 rt_LHEIFFAT
+#> 1 FARM_00002 2017     BEL       3.675   2.541702 0.5593854   0.8518519
 #>   rt_LBOV1_2M rt_LHEIFBRE rt_LBOV1_2F rt_LBOV1 t_1st_calve_heiffers
-#> 1        0.25   0.6842105           1        1             2.684211
+#> 1        0.25   0.7970588           1 0.978407              2.41285
 #>   offspring_cows rt_LBOV1_2F_fattening rt_LBOV1_2F_breeders t_1st_calve
-#> 1      0.9339775              0.960731                    1    2.363988
+#> 1      0.8291874                     1                    1    2.410801
 #>   offspring_b rt_LBOV1_2F_fattening_rearing rt_LBOV1_2F_fattening_slaughter
-#> 1    0.547346                     0.9497917                       0.9732143
+#> 1   0.4806202                     0.9721669                               1
 #>   rt_LBOV1_2M_rearing rt_LBOV1_2M_slaughter rt_LBOV1_rearing rt_LBOV1_slaughter
-#> 1          0.04761905             0.7217125                1          0.5709895
+#> 1                0.05             0.6785714         0.978407          0.6596154
 #> 
 #> $pseudoherd
-#> # A tibble: 4 × 13
-#>   ID         YEAR  COUNTRY FADN_code_letter  Qobs Qobs_milk Qobs_meat species
-#>   <chr>      <chr> <chr>   <chr>            <dbl>     <dbl>     <dbl> <chr>  
-#> 1 FARM_00002 2017  BEL     LBOV1_2F         0.374         0      0.37 cattle 
-#> 2 FARM_00002 2017  BEL     LBOV1            5.62          0      5.62 cattle 
-#> 3 FARM_00002 2017  BEL     LBOV2            0.401        NA      0.4  cattle 
-#> 4 FARM_00002 2017  BEL     LBOV1_rearing    5.62          0      5.62 cattle 
-#> # ℹ 5 more variables: Qobs_eggs <dbl>, prod_milk_t <lgl>, Qeq_milk <dbl>,
-#> #   Q_max <chr>, Qeq_meat <dbl>
+#> # A tibble: 6 × 12
+#>   ID         YEAR  COUNTRY FADN_code_letter    Qobs Qobs_milk Qobs_meat species
+#>   <chr>      <chr> <chr>   <chr>              <dbl>     <dbl>     <dbl> <chr>  
+#> 1 FARM_00002 2017  BEL     LBOV1_2F           0.748         0      0.75 cattle 
+#> 2 FARM_00002 2017  BEL     LBOV1              1.39          0      1.39 cattle 
+#> 3 FARM_00002 2017  BEL     LBOV2              0.802        NA      0.8  cattle 
+#> 4 FARM_00002 2017  BEL     LBOV1_rearing      1.39          0      1.39 cattle 
+#> 5 FARM_00002 2017  BEL     LBOV1_2F_breeders NA            NA     NA    cattle 
+#> 6 FARM_00002 2017  BEL     LCOWOTH           NA            NA     NA    cattle 
+#> # ℹ 4 more variables: Qobs_eggs <dbl>, Qeq_milk <dbl>, Q_max <chr>,
+#> #   Qeq_meat <dbl>
 #> 
 ```

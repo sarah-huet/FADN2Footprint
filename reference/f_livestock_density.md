@@ -89,5 +89,5 @@ fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
 #> Data for 1 farms have been gathered into a FADN2Footprint object.
 f_livestock_density(object = fadn_fict_obj)
 #>           ID YEAR COUNTRY MFA_ha grazing_LU livestock_density
-#> 1 FARM_00002 2017     BEL     NA   2.830374                 0
+#> 1 FARM_00002 2017     BEL     NA   1.720191                 0
 ```

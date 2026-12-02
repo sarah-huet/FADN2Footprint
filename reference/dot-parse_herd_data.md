@@ -70,8 +70,8 @@ one row per farm × year × livestock category, containing:
 
 - Qobs:
 
-  `numeric`. Observed number of animals (head), averaged across
-  available stock variables.
+  `numeric`. Observed number of animals (head), taken from `AN` when
+  available, otherwise derived from `ALU`.
 
 - ON, CN:
 
@@ -131,10 +131,8 @@ Livestock metadata (`livestock_unit_coef`, `species`) are joined from
 - `ALU` (Average Livestock Units): retained from the input if available,
   otherwise computed as `AN × livestock_unit_coef`.
 
-- `Qobs` (Observed number of animals, head): estimated as the row-wise
-  mean of `AN`, `ALU / livestock_unit_coef`, `ON`, and `CN`, ignoring
-  `NA` values. This averaging strategy maximises data coverage across
-  FADN datasets that report different subsets of these variables.
+- `Qobs` (Observed number of animals, head): taken from `AN` when
+  available, otherwise calculated as `ALU / livestock_unit_coef`.
 
 Records with `Qobs == 0` are removed.
 

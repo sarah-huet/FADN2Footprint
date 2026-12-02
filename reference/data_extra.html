@@ -73,7 +73,7 @@ and default parameters for GHG and biodiversity-impact calculations.
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A named list of 15 tibbles:</p><dl><dt><code>country_names</code></dt>
+    <p>A named list of reference tables:</p><dl><dt><code>country_names</code></dt>
 <dd><p>A data frame mapping various country codes.</p></dd>
 
 
@@ -136,8 +136,14 @@ INRAE-PSAE. <a href="https://doi.org/10.17180/nxw3-3537" class="external-link">d
 
 
 <dt><code>feed_table_all_as_DM</code></dt>
-<dd><p>Feed nutritional composition table expressed on a dry matter (DM) basis, used to
-build feed intake and allocation keys.
+<dd><p>Feed nutritional composition table expressed on a dry matter (DM) basis.
+Source: Tran, G. (2002). <em>Tables of composition and nutritional values of feed materials</em>.
+INRA/CIRAD/AFZ.</p></dd>
+
+
+<dt><code>feed_table_all_as_fed</code></dt>
+<dd><p>Feed nutritional composition table on an as-fed basis, including dry
+matter percentage. Used for feed and crop-residue calculations.
 Source: Tran, G. (2002). <em>Tables of composition and nutritional values of feed materials</em>.
 INRA/CIRAD/AFZ.</p></dd>
 
@@ -170,7 +176,7 @@ IPCC Guidelines for National Greenhouse Gas Inventories, Vol. 4 (AFOLU)</em>; an
 </dl></div>
     <div class="section level2">
     <h2 id="source">Source<a class="anchor" aria-label="anchor" href="#source"></a></h2>
-    <p>Built from <code>inst/ext_data/data_extra_FADN.xlsx</code> (package internal file), according to:</p><ul><li><p><strong>French_FQS</strong>: Corre, T., et al., 2023. Méthode de sirétisation ODR.</p></li>
+    <p>Built from <code>inst/ext_data/data_extra_*.csv</code>, according to:</p><ul><li><p><strong>French_FQS</strong>: Corre, T., et al., 2023. Méthode de sirétisation ODR.</p></li>
 <li><p><strong>BVIAS_var_constant, BVIAS_var_weight</strong>: Huet, S., Diallo, A., Regolo, J., Ihasusta, A., Arnaud, L., Bellassen, V., 2025. Estimating Biodiversity Impact from Agricultural Statistics: An Application to Food Quality Schemes in France. <a href="https://doi.org/10.2139/ssrn.5217233" class="external-link">doi:10.2139/ssrn.5217233</a>
 .</p></li>
 <li><p><strong>PKGC_N_ferti, PKGC_N_ferti_org_thresholds, IFT_ref</strong>: Ministère De L’Agriculture - SSP, 2019. Pratiques culturales sur les grandes cultures - 2017. <a href="https://doi.org/10.34724/CASD.56.3033.V1" class="external-link">doi:10.34724/CASD.56.3033.V1</a>
@@ -180,7 +186,7 @@ IPCC Guidelines for National Greenhouse Gas Inventories, Vol. 4 (AFOLU)</em>; an
 .</p></li>
 <li><p><strong>AROPAJ_France</strong>: Jayet, P.-A., et al., 2023. The European agro-economic model AROPAj (report). INRAE-PSAE. <a href="https://doi.org/10.17180/nxw3-3537" class="external-link">doi:10.17180/nxw3-3537</a>
 .</p></li>
-<li><p><strong>feed_table_all_as_DM</strong>: Tran, G., 2002. Tables of composition and nutritional values of feed materials INRA CIRAD AFZ.</p></li>
+<li><p><strong>feed_table_all_as_DM, feed_table_all_as_fed</strong>: Tran, G., 2002. Tables of composition and nutritional values of feed materials INRA CIRAD AFZ.</p></li>
 <li><p><strong>IPCC_default_values</strong>: Gavrilova, O., et al., 2019. Chapter 10: Emissions from livestock and manure management. In: 2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 4: AFOLU. and Hergoualc’h, K., et al., 2019. Chapter 11: N2O emissions from managed soils, and CO2 emissions from lime and urea application. In: 2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 4: AFOLU.</p></li>
 </ul><p>internal</p>
     </div>
@@ -188,8 +194,7 @@ IPCC Guidelines for National Greenhouse Gas Inventories, Vol. 4 (AFOLU)</em>; an
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This dataset is intended for internal package use (lookups/parameters). Its structure
 may evolve as mappings and parameter sources are extended.
-The object is built from the Excel workbook
-<code>inst/ext_data/data_extra_FADN.xlsx</code> (one sheet per list element).</p>
+The object is built from the CSV files in <code>inst/ext_data</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -226,7 +231,7 @@ par l’alimentation animale. <em>INRAE Productions Animales</em>, 34, 273–292
 <span class="r-out co"><span class="r-pr">#&gt;</span> [11] "NZ_feed_DE"                  "output"                     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [13] "PKGC_N_ferti"                "PKGC_N_ferti_org"           </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [15] "PKGC_N_ferti_org_thresholds" "Sailley_2021_feed_flows"    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [17] "yield_SAA_Agreste_2020"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [17] "yield_SAA_Agreste_2020"      "feed_table_all_as_fed"      </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Quick structure check</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">data_extra</span><span class="op">$</span><span class="va">crops</span><span class="op">)</span></span></span>

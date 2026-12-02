@@ -33,7 +33,7 @@ fadn_fict <- mock_data$fadn_fict[
   which(as.numeric(mock_data$fadn_fict$YEAR) >= 2017)[1], ,
   drop = FALSE
 ]
-fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
+fadn_fict_obj <- data_4FADN2Footprint(fadn_fict)
 #> FADN2Footprint has only been validated for cereals (TF14=15) and dairy farms (TF14=45).
 #> 
 #>     Results for other types may be unreliable. Consider filtering your data first.
@@ -87,7 +87,7 @@ fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
 #> Data for 1 farms have been gathered into a FADN2Footprint object.
 f_herd_rearing_param_cattle(object = fadn_fict_obj)
 #>           ID YEAR COUNTRY LBOV1_2F_Qobs LBOV1_Qobs LBOV2_Qobs LBOV1_2F_ON
-#> 1 FARM_00002 2017     BEL     0.3740991   5.619476  0.4008929           0
+#> 1 FARM_00002 2017     BEL     0.7481982   1.387559  0.8017858           0
 #>   LBOV1_ON LBOV2_ON LBOV1_2F_CN LBOV1_CN  LBOV2_CN LBOV1_2F_PN LBOV1_PN
 #> 1 10.29091        0           0 9.454545 0.8060606           0        0
 #>   LBOV2_PN LBOV1_2F_SN LBOV1_SN LBOV2_SN LBOV1_2F_SSN LBOV1_SSN LBOV2_SSN
@@ -128,10 +128,10 @@ f_herd_rearing_param_cattle(object = fadn_fict_obj)
 #> 1   1.030303  1.836364             0            0             0            0
 #>   LBOV1_2F_Fout LBOV1_2F_Fin LBOV1_2M_Fout LBOV1_2M_Fin LBOV1_Fout LBOV1_Fin
 #> 1             0            0      1.836364     1.836364   1.836364         1
-#>   rt_LCOWDAIR rt_LCOWOTH rt_LBOV2 rt_LHEIFFAT rt_LBOV1_2M rt_LHEIFBRE
-#> 1    3.518269     2.4402  0.28125   0.6666667        0.25   0.6842105
-#>   rt_LBOV1_2F rt_LBOV1 t_1st_calve_heiffers offspring_cows NUTS2
-#> 1           1        1             2.684211      0.9339775  BE32
+#>   rt_LCOWDAIR rt_LCOWOTH  rt_LBOV2 rt_LHEIFFAT rt_LBOV1_2M rt_LHEIFBRE
+#> 1       3.675   2.541702 0.5593854   0.8518519        0.25   0.7970588
+#>   rt_LBOV1_2F rt_LBOV1 t_1st_calve_heiffers offspring_cows NUTS2    SYS02
+#> 1           1 0.978407              2.41285      0.8291874  BE32 86.40525
 #>   LBOV1_2F_total_downward LBOV1_2F_total_downward_fattening
 #> 1                       0                                 0
 #>   LBOV1_2F_total_downward_breeders LBOV1_2F_fattening_prop
@@ -141,9 +141,9 @@ f_herd_rearing_param_cattle(object = fadn_fict_obj)
 #>   LBOV1_2F_fattening_Fout LBOV1_2F_breeders_Fout LBOV1_2F_fattening_Fin
 #> 1                       0                      0                      0
 #>   LBOV1_2F_breeders_Fin rt_LBOV1_2F_fattening rt_LBOV1_2F_breeders t_1st_calve
-#> 1                     0              0.960731                    1    2.363988
+#> 1                     0                     1                    1    2.410801
 #>   offspring_b LBOV1_2F_fattening_slaughter_prop LBOV1_2F_fattening_rearing_prop
-#> 1    0.547346                                 0                               1
+#> 1   0.4806202                                 0                               1
 #>   LBOV1_2F_fattening_rearing_Qobs LBOV1_2F_fattening_slaughter_Qobs
 #> 1                               0                                 0
 #>   LBOV1_2F_fattening_rearing_Fout LBOV1_2F_fattening_slaughter_Fout
@@ -151,19 +151,19 @@ f_herd_rearing_param_cattle(object = fadn_fict_obj)
 #>   LBOV1_2F_fattening_rearing_Fin LBOV1_2F_fattening_slaughter_Fin
 #> 1                              0                                0
 #>   rt_LBOV1_2F_fattening_rearing rt_LBOV1_2F_fattening_slaughter
-#> 1                     0.9497917                       0.9732143
+#> 1                     0.9721669                               1
 #>   LBOV1_2M_slaughter_prop LBOV1_2M_rearing_prop LBOV1_2M_rearing_Qobs
 #> 1                       0                     1                     0
 #>   LBOV1_2M_slaughter_Qobs LBOV1_2M_rearing_Fout LBOV1_2M_slaughter_Fout
 #> 1                       0              1.836364                       0
 #>   LBOV1_2M_rearing_Fin LBOV1_2M_slaughter_Fin rt_LBOV1_2M_rearing
-#> 1             1.836364                      0          0.04761905
+#> 1             1.836364                      0                0.05
 #>   rt_LBOV1_2M_slaughter LBOV1_slaughter_prop LBOV1_rearing_prop
-#> 1             0.7217125                    0                  1
+#> 1             0.6785714                    0                  1
 #>   LBOV1_rearing_Qobs LBOV1_slaughter_Qobs LBOV1_rearing_Fout
-#> 1           5.619476                    0           1.836364
+#> 1           1.387559                    0           1.836364
 #>   LBOV1_slaughter_Fout LBOV1_rearing_Fin LBOV1_slaughter_Fin rt_LBOV1_rearing
-#> 1                    0                 1                   0                1
+#> 1                    0                 1                   0         0.978407
 #>   rt_LBOV1_slaughter
-#> 1          0.5709895
+#> 1          0.6596154
 ```

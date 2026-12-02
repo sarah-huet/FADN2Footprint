@@ -22,21 +22,25 @@
 #'   as produced on farm, then allocate on‑farm crop feed to livestock
 #'   categories in proportion to the theoretical crop demand (th_DMI_t_livcat_y);
 #' - attach average feed quality values (GE, CP, Ash) from feed tables
-#'   (data_extra$feed_table_all_as_DM) aggregated by Sailley feed name and
+#'   (data_extra$feed_table_all_as_fed) aggregated by Sailley feed name and
 #'   compute per‑farm totals: DM_t_livcat, GE (MJ and kcal), CP_t_livcat, Ash_t_livcat;
 #' - return a tibble with one (or more) rows per farm/crop/feed line containing
 #'   the produced feed quantity and nutritional summaries.
 #'
 #' Important assumptions and notes:
-#' - Crop production values are considered to be reported in dry matter (DM).
-#'   The function prints a message to this effect.
+#' - Crop production is treated as as-fed, except production imputed from
+#'   Copernicus dry-matter forage yields. The yield is converted to dry matter
+#'   using whole-crop references where available, or otherwise the existing
+#'   crop-to-feed crosswalk. The latter can include processed feeds: for
+#'   example, green maize is matched to grain maize and grass to dehydrated
+#'   grass, so their dry matter fractions are approximations.
 #' - The function assumes co‑products (e.g. oilseed meals, bran) are treated as
 #'   purchased rather than produced on farm (see TODO in code). Only crops
 #'   flagged as feed in data_extra$crops are considered.
 #' - The theoretical ration is used only to allocate produced feed across
 #'   livestock categories, not to change total on‑farm production quantities.
 #' - The function depends on package data tables (data_extra$crops,
-#'   data_extra$Sailley_2021_feed_flows, data_extra$feed_table_all_as_DM) and on
+#'   data_extra$Sailley_2021_feed_flows, data_extra$feed_table_all_as_fed) and on
 #'   the helper f_feed_theo_ration; these must be available in the package
 #'   environment and compatible with the FADN2Footprint object structure.
 #'
@@ -52,7 +56,7 @@
 #' - traceability id columns (as in object@traceability$id_cols),
 #' - FADN_code_letter (crop FADN code) and FADN_code_feed (mapped feed code),
 #' - feed_type and Sailley_feed (feed naming used for feed tables),
-#' - yield (crop yield, when available),
+#' - yield (crop yield in tonnes of dry matter per hectare, when available),
 #' - DM_t_livcat: produced feed dry matter (tonnes),
 #' - GE_MJ_livcat, GE_kcal_livcat: gross energy totals for the produced feed,
 #' - CP_t_livcat: crude protein (tonnes) contained in the produced feed,
@@ -113,14 +117,36 @@ f_feed_onfarm <- function(object,
     dplyr::filter(!is.na(feed_type)) |>
     dplyr::pull(FADN_code_letter)
 
-  onfarm_feed_prod <- object@crop |>
+  crop_data <- object@crop
+  for (flag in c("default_forage_yield", "default_forage_prod", "default_sales_to_prod")) {
+    if (!flag %in% names(crop_data)) {
+      warning("Missing crop provenance flag ", flag, "; assuming FALSE.", call. = FALSE)
+      crop_data[[flag]] <- FALSE
+    }
+  }
+
+  onfarm_feed_prod <- crop_data |>
     # filter crops used as feed
     dplyr::filter(FADN_code_letter %in% crop_feed) |>
+    dplyr::left_join(.crop_dry_matter(), by = "FADN_code_letter") |>
     # estimate produced feed quantity
     dplyr::mutate(
-      feed_t_crop_total = coalesce(prod_t,0) - coalesce(sales_t,0)) |>
-    # remove crops with zero quantity as feed
-    dplyr::filter(feed_t_crop_total >0) |>
+      production_is_dm = default_forage_prod %in% TRUE &
+        default_forage_yield %in% TRUE &
+        !(default_sales_to_prod %in% TRUE),
+      yield = dplyr::if_else(
+        default_forage_yield %in% TRUE,
+        yield,
+        yield * crop_dm_fraction
+      )
+    )
+  .warn_missing_crop_dm(onfarm_feed_prod$FADN_code_letter[
+    !is.finite(onfarm_feed_prod$crop_dm_fraction) &
+      !(onfarm_feed_prod$default_forage_yield %in% TRUE) &
+      is.finite(onfarm_feed_prod$prod_t) & onfarm_feed_prod$prod_t > 0
+  ])
+  onfarm_feed_prod <- onfarm_feed_prod |>
+    dplyr::filter(is.finite(prod_t), prod_t > 0) |>
     # add feed_type corresponding to the crop registered in FADN
     dplyr::left_join(
       data_extra$crops |>
@@ -128,7 +154,8 @@ f_feed_onfarm <- function(object,
       by = 'FADN_code_letter'
     ) |>
     # select
-    dplyr::select(dplyr::all_of(id_cols), FADN_code_letter, feed_t_crop_total, yield, feed_type) |>
+    dplyr::select(dplyr::all_of(id_cols), FADN_code_letter, prod_t, sales_t,
+                  production_is_dm, yield, feed_type) |>
     rename(FADN_code_feed = FADN_code_letter)
 
   ## 2. Add theoretical feed ration estimated through f_feed_theo_ration(object) ----
@@ -150,7 +177,6 @@ f_feed_onfarm <- function(object,
       onfarm_feed_prod,
       by = c(id_cols, "FADN_code_feed")
     ) |>
-    #filter(feed_t_crop_total >0) |>
     # 3. Estimate share of produced feed for each livestock category ----
   ## sum theoretical ration for each feed category
     dplyr::mutate(
@@ -159,23 +185,22 @@ f_feed_onfarm <- function(object,
     ) |>
     # Allocate produced feed to livestock categories
     dplyr::mutate(
-      feed_prod_t_livcat = feed_t_crop_total * (th_DMI_t_livcat_y / sum_th_DMI_t_livcat_y)
+      feed_share = th_DMI_t_livcat_y / sum_th_DMI_t_livcat_y
     )
 
 
   # Estimate Feed quality ------------------------------------------------------
-  ## For each feed, we assign an average dry matter (DM), crude protein content (CP) in DM, gross energy (GE) in DM and ash (Ash) in DM based on the INRA-CIRAD-AFZ feed tables
-  message("We consider that crop productions are recorded as dry matter.")
+  ## Feed composition is expressed per unit of as-fed feed.
 
   # average crop quality
-  ## average GE, DM & CP (DM is not estimated as it is always 100%)
+  ## average GE, DM, CP and ash
   Sailley_crop_qlty <- data_extra$Sailley_2021_feed_flows |>
     dplyr::select(Sailley_feed, feed_tables, NZ_feed_DE) |>
     tidyr::separate_longer_delim(feed_tables,";") |>
     tidyr::separate_longer_delim(NZ_feed_DE,";") |>
     # add feed nutritional values
     dplyr::left_join(
-      data_extra$feed_table_all_as_DM,
+      data_extra$feed_table_all_as_fed,
       by = c('feed_tables')
     ) |>
     # add feed digestibility
@@ -187,6 +212,7 @@ f_feed_onfarm <- function(object,
     dplyr::summarise(
       GE_MJ_kg = mean(`GE MJ/kg`, na.rm = T),
       GE_kcal_kg = mean(`GE kcal/kg`, na.rm = T),
+      DM_pc = mean(`DM %`, na.rm = T),
       CP_pc = mean(`CP %`, na.rm = T),
       Ash_pc = mean(`Ash %`, na.rm = T),
       DE_pc = mean(Dry_Matter_Digestibility_pct, na.rm = T),
@@ -197,7 +223,7 @@ f_feed_onfarm <- function(object,
   feed_produced_qlty <- feed_produced_qty |>
     dplyr::select(all_of(id_cols),
                   FADN_code_letter,FADN_code_feed,feed_type,Sailley_feed,
-                  feed_prod_t_livcat,yield) |>
+                  prod_t, sales_t, production_is_dm, feed_share, yield) |>
     # add average feed quality
     dplyr::left_join(
       Sailley_crop_qlty,
@@ -205,12 +231,27 @@ f_feed_onfarm <- function(object,
     ) |>
     # convert
     dplyr::mutate(
-      DM_t_livcat = feed_prod_t_livcat,
+      feed_prod_t_livcat = (
+        dplyr::if_else(production_is_dm, prod_t / (DM_pc / 100), prod_t) -
+          dplyr::coalesce(sales_t, 0)
+      ) * feed_share,
+      DM_t_livcat = feed_prod_t_livcat * (DM_pc / 100),
       GE_MJ_livcat = feed_prod_t_livcat*10^3 * GE_MJ_kg,
       GE_kcal_livcat = feed_prod_t_livcat*10^3 * GE_kcal_kg,
       CP_t_livcat = feed_prod_t_livcat * (CP_pc / 100),
       Ash_t_livcat = feed_prod_t_livcat * (Ash_pc / 100)
     )
+
+  missing_feed <- unique(feed_produced_qlty$Sailley_feed[
+    is.finite(feed_produced_qlty$prod_t) &
+      feed_produced_qlty$prod_t > 0 &
+      is.finite(feed_produced_qlty$feed_share) &
+      feed_produced_qlty$feed_share > 0 &
+      !is.finite(feed_produced_qlty$DM_pc)
+  ])
+  if (length(missing_feed) > 0) {
+    warning("Missing as-fed dry matter for feed: ", paste(missing_feed, collapse = ", "), call. = FALSE)
+  }
 
   # Output ---------------------------------------------------------------------
   feed_produced <- feed_produced_qlty |>

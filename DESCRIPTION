@@ -68,6 +68,7 @@ Collate:
     'BVIAS_crops.R'
     'BVIAS_data.R'
     'BVIAS_feed.R'
+    'BVIAS_feed_pseudoherd.R'
     'BVIAS_herd_products.R'
     'FADN2Footprint-package.R'
     'FADN2Footprint_constructor.R'
@@ -124,6 +125,7 @@ Collate:
     'practice_tillage.R'
     'pseudoherd_animals.R'
     'pseudoherd_cattle.R'
+    'pseudoherd_goat.R'
     'pseudoherd_output_off_farm.R'
     'pseudoherd_poultry.R'
     'pseudoherd_sheep.R'
@@ -136,3 +138,4 @@ VignetteBuilder: knitr, quarto
 Depends: 
     R (>= 4.1.0)
 Config/testthat/edition: 3
+RoxygenNote: 7.3.3

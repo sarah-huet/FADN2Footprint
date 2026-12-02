@@ -1,3 +1,75 @@
+# Prefer whole-crop references; for other feed crops, use the existing
+# crop-to-feed crosswalk, which can include processed products.
+.crop_dry_matter <- function() {
+  harvested_crops <- tibble::tribble(
+    ~FADN_code_letter, ~feed_tables,
+    "CWHTC", "Wheat,_soft",
+    "CWHTD", "Wheat,_durum",
+    "CRYE", "Rye",
+    "CBRL", "Barley",
+    "COAT", "Oats",
+    "CMZ", "Maize",
+    "CRICE", "Rice,_paddy",
+    "CCEROTH", "Millet,_pearl",
+    "CCEROTH", "Millet,_proso",
+    "CCEROTH", "Sorghum",
+    "CCEROTH", "Triticale",
+    "CPEA", "Pea",
+    "CPEA", "Faba_bean,_coloured_flowers",
+    "CPEA", "Faba_bean,_white_flowers",
+    "CPEA", "Lupin,_blue",
+    "CPEA", "Lupin,_white",
+    "CLNTL", "Lentils",
+    "CLNTL", "Chickpea,_kabuli_type",
+    "CLNTL", "Common_vetch",
+    "CRAPE", "Rapeseed,_whole",
+    "CSNFL", "Sunflower_seed,_whole",
+    "CLINSED", "Linseed,_whole"
+  ) |>
+    dplyr::left_join(
+      data_extra$feed_table_all_as_fed |>
+        dplyr::select(feed_tables, `DM %`),
+      by = "feed_tables"
+    ) |>
+    dplyr::summarise(
+      crop_dm_fraction = if (anyNA(`DM %`)) NA_real_ else mean(`DM %`) / 100,
+      .by = FADN_code_letter
+    )
+
+  feed_crops <- data_extra$crops |>
+    dplyr::filter(!is.na(feed_type), !is.na(feed_tables)) |>
+    dplyr::select(FADN_code_letter, feed_tables) |>
+    tidyr::separate_longer_delim(feed_tables, "|") |>
+    dplyr::distinct(FADN_code_letter, feed_tables) |>
+    dplyr::left_join(
+      data_extra$feed_table_all_as_fed |>
+        dplyr::select(feed_tables, `DM %`),
+      by = "feed_tables"
+    ) |>
+    dplyr::summarise(
+      crop_dm_fraction = if (all(is.na(`DM %`))) NA_real_ else mean(`DM %`, na.rm = TRUE) / 100,
+      .by = FADN_code_letter
+    )
+
+  # A crop-specific whole-crop reference takes precedence over feed proxies.
+  dplyr::bind_rows(
+    harvested_crops,
+    dplyr::anti_join(feed_crops, harvested_crops, by = "FADN_code_letter")
+  )
+}
+
+.warn_missing_crop_dm <- function(codes) {
+  codes <- sort(unique(stats::na.omit(codes)))
+  if (length(codes) > 0) {
+    warning(
+      "No as-fed dry matter reference for crop(s): ",
+      paste(codes, collapse = ", "),
+      ". Corresponding estimates are unavailable.",
+      call. = FALSE
+    )
+  }
+}
+
 #' Helpers for FADN2Footprint package:
 #' Impute Average Practices using Hierarchical Fallback
 #'

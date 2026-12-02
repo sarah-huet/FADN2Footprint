@@ -132,17 +132,17 @@ th_feed_ration <- AROPAJ_ref_ration |>
 #th_feed_ration |> view()
 
 # Estimate Feed quality ------------------------------------------------------
-## For each feed, we assign an average dry matter (DM), crude protein content (CP) in DM, gross energy (GE) in DM and ash (Ash) in DM based on the INRA-CIRAD-AFZ feed tables
+## Feed composition is expressed per unit of as-fed feed.
 
 # average crop quality
-## average GE, DM & CP (DM is not estimated as it is always 100%)
+## average GE, DM, CP and ash
 Sailley_crop_qlty <- data_extra$Sailley_2021_feed_flows |>
     dplyr::select(Sailley_feed, feed_tables, NZ_feed_DE) |>
     tidyr::separate_longer_delim(feed_tables, ";") |>
     tidyr::separate_longer_delim(NZ_feed_DE, ";") |>
     # add feed nutritional values
     dplyr::left_join(
-        data_extra$feed_table_all_as_DM,
+        data_extra$feed_table_all_as_fed,
         by = 'feed_tables'
     ) |>
     # add feed digestibility
@@ -154,6 +154,7 @@ Sailley_crop_qlty <- data_extra$Sailley_2021_feed_flows |>
     dplyr::summarise(
         GE_MJ_kg = mean(`GE MJ/kg`, na.rm = T),
         GE_kcal_kg = mean(`GE kcal/kg`, na.rm = T),
+        DM_pc = mean(`DM %`, na.rm = T),
         CP_pc = mean(`CP %`, na.rm = T),
         Ash_pc = mean(`Ash %`, na.rm = T),
         DE_pc = mean(Dry_Matter_Digestibility_pct, na.rm = T),
@@ -170,10 +171,10 @@ th_feed_ration_qlty <- th_feed_ration |>
     # convert
     dplyr::mutate(
         th_DM_t_LU_y = th_DMI_t_LU_y,
-        th_GE_MJ_LU_y = th_DMI_t_LU_y * (GE_MJ_kg * 10^3),
-        th_GE_kcal_LU_y = th_DMI_t_LU_y * (GE_kcal_kg * 10^3),
-        th_CP_t_LU_y = th_DMI_t_LU_y * (CP_pc / 100),
-        th_Ash_t_LU_y = th_DMI_t_LU_y * (Ash_pc / 100)
+        th_GE_MJ_LU_y = th_DMI_t_LU_y / (DM_pc / 100) * (GE_MJ_kg * 10^3),
+        th_GE_kcal_LU_y = th_DMI_t_LU_y / (DM_pc / 100) * (GE_kcal_kg * 10^3),
+        th_CP_t_LU_y = th_DMI_t_LU_y / (DM_pc / 100) * (CP_pc / 100),
+        th_Ash_t_LU_y = th_DMI_t_LU_y / (DM_pc / 100) * (Ash_pc / 100)
     )
 
 #th_feed_ration_qlty |> view()

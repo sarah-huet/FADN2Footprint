@@ -1,0 +1,11 @@
+iso3,year,sheet,variable,category_code,category,value,unit_expected,status,cell
+PRT,2020,Table3.B(a),ACTIVITY DATA AND OTHER RELATED INFORMATION - Allocation by climate region (1) - Cool,,Swine,43.7413767314125,(%),OK,D19
+PRT,2020,Table3.B(a),ACTIVITY DATA AND OTHER RELATED INFORMATION - Allocation by climate region (1) - Temperate,,Swine,56.2586232685875,(%),OK,E19
+PRT,2020,Table3.B(a),ACTIVITY DATA AND OTHER RELATED INFORMATION - Allocation by climate region (1) - Warm,,Swine,,(%),NOTATION_KEY,F19
+PRT,2020,Table3.B(a),ACTIVITY DATA AND OTHER RELATED INFORMATION - CH4 producing potential (Bo) (2) (average),,Swine,0.45,(m3 CH4/kg VS),OK,I19
+PRT,2020,Table3.B(a),ACTIVITY DATA AND OTHER RELATED INFORMATION - Population size,3.B.3,3.B.3. Swine,2240.66666666667,(1000s),OK,C17
+PRT,2020,Table3.B(a),ACTIVITY DATA AND OTHER RELATED INFORMATION - Population size,3.B.3.a,3.B.3.a. Other (please specify),2240.66666666667,(1000s),OK,C18
+PRT,2020,Table3.B(a),ACTIVITY DATA AND OTHER RELATED INFORMATION - Typical animal mass (average),,Swine,56.971139541803,(kg/head),OK,G19
+PRT,2020,Table3.B(a),ACTIVITY DATA AND OTHER RELATED INFORMATION - VS(2) daily excretion (average),,Swine,0.259622633448693,(kg dm/head/day),OK,H19
+PRT,2020,Table3.B(a),Manure Management Systems (b) - Liquid system - Allocation - Cool,,Swine,39.9119482611646,(%),OK,R29
+PRT,2020,Table3.B(a),Manure Management Systems (b) - Liquid system - MCF (c) - Cool,,Swine,24.2068199198088,,OK,R32

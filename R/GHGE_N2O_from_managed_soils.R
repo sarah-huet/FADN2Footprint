@@ -34,6 +34,16 @@
 #'     \code{\link{data_extra}}\code{$IPCC_default_values}, matched via
 #'     \code{condition_species}; generic values are applied when
 #'     crop-specific parameters are absent.
+#'   \item Crop dry matter fractions from the as-fed feed table. Whole-crop
+#'     references are preferred; other feed crops use the crop-to-feed
+#'     crosswalk, which may contain processed feeds. Broad categories use
+#'     an unweighted mean of their matched feed entries.
+#'     For example, the green-maize mapping uses grain maize and grassland
+#'     mappings use dehydrated grass; their fractions may not represent the
+#'     moisture of the harvested forage.
+#'     For crops without a matching fraction, the unweighted mean of all
+#'     available crop-category fractions is used, independently of the farm
+#'     sample; this is a generic approximation.
 #' }
 #'
 #' ## Nitrogen Input Variables
@@ -100,6 +110,9 @@
 #'     proper AWMS-based estimation is planned (TODO).
 #'   \item Residue removal and burning are currently assumed to be zero
 #'     (\eqn{Frac_{remove} = 0}; \eqn{Frac_{burn} = 0}).
+#'   \item Copernicus-imputed forage yields are already dry matter. Other
+#'     yields are treated as as-fed and converted using the mapped or mean
+#'     dry matter fraction. A warning identifies crops using the mean.
 #'   \item The \eqn{\frac{44}{28}} ratio converts kg N2O-N to kg N2O.
 #' }
 #'
@@ -111,6 +124,8 @@
 #' @param return_components Logical (default FALSE). If TRUE, return emissions
 #'   and diagnostic calculation tables; N inputs are in kg N/year, raw N2O
 #'   emissions in kg N2O/year, and CO2-equivalent emissions in kg CO2-eq/year.
+#'   The activity table includes \code{crop_dm_fraction_imputed}, indicating
+#'   whether the mean was substituted for a missing crop-specific fraction.
 #' @param ... Additional arguments.
 #'
 #' @return A \code{\link[tibble]{tibble}} with one row per farm observation ×
@@ -179,6 +194,13 @@ f_GHGE_n2o_msoils <- function(
   # FADN data ----
 
   crop_data <- object@crop
+  if (!"default_forage_yield" %in% names(crop_data)) {
+    warning(
+      "Crop yield provenance is unavailable; yields are assumed to be as-fed.",
+      call. = FALSE
+    )
+    crop_data$default_forage_yield <- FALSE
+  }
 
   n_ferti_data <- f_n_ferti(object, overwrite = overwrite)
 
@@ -222,7 +244,7 @@ f_GHGE_n2o_msoils <- function(
       ## For annual crops Frac_Renew = 1 (IPCC-2019-vol.4;	Notes for EQUATION 11.6)
       ## For countries where pastures are renewed on average every X years, Frac_Renew = 1/X. (IPCC-2019-vol.4;	Notes for EQUATION 11.6)
       ## Here, we consider that grasslands are renewed only once every six years
-      # TODO: check this assumption
+      # TODO: add average grassland renewal rate per country
       Frac_renew_T = ifelse(land_use_type == "grassland", 1 / 6, 1)
     ) |>
     # summarize for each FADN code
@@ -242,6 +264,15 @@ f_GHGE_n2o_msoils <- function(
     )
 
   # Activity data ----
+
+  crop_dry_matter <- .crop_dry_matter()
+  available_dm <- crop_dry_matter$crop_dm_fraction[
+    is.finite(crop_dry_matter$crop_dm_fraction)
+  ]
+  if (length(available_dm) == 0) {
+    stop("No crop dry matter fractions are available for the residue calculation.", call. = FALSE)
+  }
+  mean_crop_dm <- mean(available_dm)
 
   activity_data <- crop_data |>
     # add fertilization
@@ -268,9 +299,18 @@ f_GHGE_n2o_msoils <- function(
     # add IPCC data
     dplyr::left_join(
       IPCC_data,
-      by = c('FADN_code_letter', 'land_use_type', 'species')
+      by = c("FADN_code_letter", "land_use_type", "species")
     ) |>
-
+    dplyr::left_join(
+      crop_dry_matter,
+      by = "FADN_code_letter"
+    ) |>
+    dplyr::mutate(
+      crop_dm_fraction_imputed = !is.finite(crop_dm_fraction),
+      crop_dm_fraction = dplyr::if_else(
+        crop_dm_fraction_imputed, mean_crop_dm, crop_dm_fraction
+      )
+    ) |>
     # estimate N amounts
     dplyr::mutate(
       ## F_SN = annual amount of synthetic fertilizer N applied to soils, kg N yr-1
@@ -280,7 +320,7 @@ f_GHGE_n2o_msoils <- function(
       ## F_ON = annual amount of animal manure, compost, sewage sludge and other organic N additions applied to soils (Note: If including sewage sludge, cross-check with Waste Sector to ensure there is no double counting of N2O emissions from the N in sewage sludge), kg N yr-1
       F_ON = dplyr::case_when(
         land_use_type == "grassland" ~ 0,
-        #land_use_type == "arable" ~ N_ferti_org *area_ha
+        # land_use_type == "arable" ~ N_ferti_org *area_ha
         .default = N_ferti_org * area_ha
       ),
 
@@ -289,7 +329,7 @@ f_GHGE_n2o_msoils <- function(
       ### TODO: should I use AWMS to estimate fraction of manure deposited on pasture?
       F_PRP = dplyr::case_when(
         land_use_type == "arable" ~ 0,
-        #land_use_type == "grassland" ~ N_ferti_org*area_ha
+        # land_use_type == "grassland" ~ N_ferti_org*area_ha
         .default = N_ferti_org * area_ha
       ),
 
@@ -306,7 +346,11 @@ f_GHGE_n2o_msoils <- function(
       ## N_BG_T = N content of below-ground residues for crop T, kg N (kg d.m.)-1, (Table 11.1a)
       ## AG_DM_T = Above-ground residue dry matter for crop T, kg d.m. ha-1 (Use factors for R_AG_T in Table 11.1a, or alternatively, AG_DM_T may be estimated using the method and data in Table 11.2)
       ## Crop_T = harvested annual dry matter yield for crop T, kg d.m. ha-1
-      Crop_T = yield * 10^3,
+      Crop_T = dplyr::case_when(
+        yield == 0 ~ 0,
+        default_forage_yield %in% TRUE ~ yield * 10^3,
+        .default = yield * crop_dm_fraction * 10^3
+      ),
       ## R_AG_T = ratio of above-ground residue dry matter to harvested yield for crop T (Crop(T)), kg d.m. ha1 (kg d.m. ha-1)-1, (Table 11.1a)
       ## R_AG_T replace by Slope_T and Intercept_T to estimate AG_DM_T using the method and data in Table 11.2
       ## Area_T = total annual area harvested of crop T, ha yr-1
@@ -333,12 +377,25 @@ f_GHGE_n2o_msoils <- function(
       F_OS = 0,
       ### EF2 = emission factor for N2O emissions from drained/managed organic soils, kg N2O–N ha-1 yr
       #### we retrieve country specific values from UNFCCC data: see EF_OS
-      #N2ON_OS = F_OS * EF2
+      # N2ON_OS = F_OS * EF2
       ## N2ON_PRP = annual direct N2O–N emissions from urine and dung inputs to grazed soils, kg N2O–N yr-
       ## EF3_PRP = = emission factor for N2O emissions from urine and dung N deposited on pasture, range and paddock by grazing animals, kg N2O–N (kg N input)-1; (Table 11.1) (Note: the subscripts CPP and SO refer to Cattle, Poultry and Pigs, and Sheep and Other animals, respectively)
       #### we retrieve country specific values from UNFCCC data: see EF_PRP
-      #N2ON_PRP = F_PRP * EF3_PRP
+      # N2ON_PRP = F_PRP * EF3_PRP
     )
+
+  imputed_crops <- sort(unique(stats::na.omit(activity_data$FADN_code_letter[
+    is.finite(activity_data$yield) & activity_data$yield != 0 &
+      !(activity_data$default_forage_yield %in% TRUE) &
+      activity_data$crop_dm_fraction_imputed
+  ])))
+  if (length(imputed_crops) > 0) {
+    warning(
+      "Using the mean crop dry matter fraction for: ",
+      paste(imputed_crops, collapse = ", "),
+      call. = FALSE
+    )
+  }
 
   # DIRECT N2O EMISSIONS FROM MANAGED SOILS ----
 
@@ -366,7 +423,7 @@ f_GHGE_n2o_msoils <- function(
 
       ## Equation 11.2 may be modified in a variety of ways to accommodate any combination of N source-, crop type-, management-, land use-, climate-, soil- or other condition-specific emission factors that a country may be able to obtain for each of the individual N input variables (FSN, FON, FCR, FSOM, FOS, FPRP).
       ### We modified Equation 11.2 to account for country-specific emission factors retrieved from UNFCCC data
-      #N2ON_d = (F_SN + F_ON)*EF1_i + (F_CR+F_SOM)*EF1 + N2ON_OS + N2ON_PRP
+      # N2ON_d = (F_SN + F_ON)*EF1_i + (F_CR+F_SOM)*EF1 + N2ON_OS + N2ON_PRP
       N2ON_d = F_SN *
         EF_SN +
         F_ON * EF_ON +
@@ -441,7 +498,7 @@ f_GHGE_n2o_msoils <- function(
           FADN_code_letter,
           species,
           land_use_type,
-          #N2O_d,N2O_ATD,N2O_L,
+          # N2O_d,N2O_ATD,N2O_L,
           F_SN,
           F_ON,
           F_PRP,

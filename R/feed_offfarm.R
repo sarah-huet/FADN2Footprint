@@ -27,7 +27,7 @@
 #' - convert allocated values to physical tonnes using an euros_t conversion
 #'   factor (expected to be supplied in th_feed tables);
 #' - attach average feed quality values (GE, CP, Ash) from feed tables
-#'   (data_extra$feed_table_all_as_DM aggregated by Sailley feed) and compute
+#'   (data_extra$feed_table_all_as_fed aggregated by Sailley feed) and compute
 #'   per‑farm totals: DM_t_crop, GE (MJ and kcal), CP_t_crop, Ash_t_crop;
 #' - return a tibble with one (or more) rows per farm / feed line with produced
 #'   purchased feed quantities and nutritional summaries. Rows with zero DM are
@@ -41,10 +41,15 @@
 #'   must include fields used for joining and allocation (feed_type, species,
 #'   th_crop_value_p100_feed_type, euros_t, FADN_code_letter, Sailley_feed, ...).
 #' - The function depends on package data tables (data_extra$Sailley_2021_feed_flows,
-#'   data_extra$feed_table_all_as_DM) and on the helper f_feed_theo_ration;
+#'   data_extra$feed_table_all_as_fed) and on the helper f_feed_theo_ration;
 #'   these must be present and consistent with the FADN2Footprint object.
-#' - Yields for purchased crops are not estimated here (TODO in code); national
-#'   average yields could be added in future versions to improve traceability.
+#' - Purchased-feed yields use average FADN crop yields, assumed as-fed and
+#'   converted using whole-crop references where available or the existing
+#'   crop-to-feed crosswalk otherwise. Processed feeds in the crosswalk
+#'   provide approximate, not necessarily fresh-crop, dry matter fractions.
+#'   A warning identifies feed categories whose average yield excludes crops
+#'   without a dry matter reference. This does not imply that feed dry matter
+#'   content is missing: that is estimated separately from the as-fed table.
 #'
 #' @param object An S4 object of class "FADN2Footprint". The object must
 #'   contain the usual slots used by the package (for example:
@@ -60,6 +65,7 @@
 #' - traceability id columns (as in object@traceability$id_cols),
 #' - FADN_code_letter (crop FADN code),
 #' - feed_type and Sailley_feed (feed naming used for feed tables),
+#' - yield: average crop yield in tonnes of dry matter per hectare,
 #' - DM_t_crop: purchased feed dry matter (tonnes),
 #' - GE_MJ_crop, GE_kcal_crop: gross energy totals for the purchased feed,
 #' - CP_t_crop: crude protein (tonnes) contained in the purchased feed,
@@ -107,7 +113,7 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
   ## Farms rearing animals under contract often do not record feed purchases
   ## because the feed is supplied and paid for by the integrator. We impute the
   ## corresponding purchased feed value (EUR) from the contract sales values.
-  #feed_contract <- f_feed_offfarm_animals_under_contract(object)
+  # feed_contract <- f_feed_offfarm_animals_under_contract(object)
 
   # Farms purchased feed quantity ---------------------------------------------------------------------------------
   ## Steps:
@@ -133,15 +139,15 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
       values_to = "feed_purch_value"
     ) |>
     # add purchased feed value imputed for animals under contract (EUR)
-    #dplyr::left_join(
+    # dplyr::left_join(
     #  feed_contract,
     #  by = c(id_cols, "feed_var")
-    #) |>
-    #dplyr::mutate(
+    # ) |>
+    # dplyr::mutate(
     #  feed_purch_value = pmax(dplyr::coalesce(feed_purch_value, 0),
     #    dplyr::coalesce(feed_purch_value_contract, 0))
-    #) |>
-    #dplyr::select(-feed_purch_value_contract) |>
+    # ) |>
+    # dplyr::select(-feed_purch_value_contract) |>
     dplyr::filter(feed_purch_value > 0) |>
     dplyr::mutate(
       feed_type = dplyr::case_when(
@@ -155,7 +161,7 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
         feed_var == "feed_purch_concent_poultry" ~ "poultry"
       )
     ) |>
-    #filter(feed_purch_value >0) |> # keep null purchases for traceability
+    # filter(feed_purch_value >0) |> # keep null purchases for traceability
     # Add theoretical values
     dplyr::left_join(
       th_feed$th_feed_value |>
@@ -194,6 +200,13 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
         ),
       by = dplyr::join_by(FADN_code_feed == FADN_code_letter)
     ) |>
+    dplyr::left_join(
+      .crop_dry_matter(),
+      by = c("FADN_code_feed" = "FADN_code_letter")
+    ) |>
+    dplyr::mutate(
+      avrg_FADN_yield = avrg_FADN_yield * crop_dm_fraction
+    ) |>
     # average
     dplyr::summarise(
       yield = mean(avrg_FADN_yield, na.rm = TRUE),
@@ -204,25 +217,38 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
     # add average yields
     dplyr::left_join(
       Sailley_feed_yield,
-      by = 'Sailley_feed'
+      by = "Sailley_feed"
     ) |>
     # NB: some farms have NAs because they had purchased feed without any livestock corresponding to the feed
     ## we filter these rows out
     dplyr::filter(!is.na(th_crop_value_p100_feed_type))
 
+  missing_yield <- unique(feed_purchased_qty$Sailley_feed[
+    is.finite(feed_purchased_qty$feed_purch_t_livcat) &
+      feed_purchased_qty$feed_purch_t_livcat > 0 &
+      !is.finite(feed_purchased_qty$yield)
+  ])
+  if (length(missing_yield) > 0) {
+    warning("Missing dry-matter yield for purchased feed: ",
+      paste(missing_yield, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+
   # Estimate Feed quality ------------------------------------------------------
-  ## For each feed, we assign an average dry matter (DM), crude protein content (CP) in DM, gross energy (GE) in DM and ash (Ash) in DM based on the INRA-CIRAD-AFZ feed tables
+  ## Feed composition is expressed per unit of as-fed feed.
 
   # average crop quality
-  ## average GE, DM & CP (DM is not estimated as it is always 100%)
+  ## average GE, DM, CP and ash
   Sailley_crop_qlty <- data_extra$Sailley_2021_feed_flows |>
     dplyr::select(Sailley_feed, feed_tables, NZ_feed_DE) |>
     tidyr::separate_longer_delim(feed_tables, ";") |>
     tidyr::separate_longer_delim(NZ_feed_DE, ";") |>
     # add feed nutritional values
     dplyr::left_join(
-      data_extra$feed_table_all_as_DM,
-      by = 'feed_tables'
+      data_extra$feed_table_all_as_fed,
+      by = "feed_tables"
     ) |>
     # add feed digestibility
     dplyr::left_join(
@@ -233,10 +259,11 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
     dplyr::summarise(
       GE_MJ_kg = mean(`GE MJ/kg`, na.rm = T),
       GE_kcal_kg = mean(`GE kcal/kg`, na.rm = T),
+      DM_pc = mean(`DM %`, na.rm = T),
       CP_pc = mean(`CP %`, na.rm = T),
       Ash_pc = mean(`Ash %`, na.rm = T),
       DE_pc = mean(Dry_Matter_Digestibility_pct, na.rm = T),
-      .by = 'Sailley_feed'
+      .by = "Sailley_feed"
     )
 
   ## Total GE, DM & CP
@@ -252,16 +279,25 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
     # add average feed quality
     dplyr::left_join(
       Sailley_crop_qlty,
-      by = c('Sailley_feed')
+      by = c("Sailley_feed")
     ) |>
     # convert
     dplyr::mutate(
-      DM_t_livcat = feed_purch_t_livcat,
+      DM_t_livcat = feed_purch_t_livcat * (DM_pc / 100),
       GE_MJ_livcat = feed_purch_t_livcat * (GE_MJ_kg * 10^3),
       GE_kcal_livcat = feed_purch_t_livcat * (GE_kcal_kg * 10^3),
       CP_t_livcat = feed_purch_t_livcat * (CP_pc / 100),
       Ash_t_livcat = feed_purch_t_livcat * (Ash_pc / 100)
     )
+
+  missing_feed <- unique(feed_purchased_qlty$Sailley_feed[
+    is.finite(feed_purchased_qlty$feed_purch_t_livcat) &
+      feed_purchased_qlty$feed_purch_t_livcat > 0 &
+      !is.finite(feed_purchased_qlty$DM_pc)
+  ])
+  if (length(missing_feed) > 0) {
+    warning("Missing as-fed dry matter for feed: ", paste(missing_feed, collapse = ", "), call. = FALSE)
+  }
 
   # Output ---------------------------------------------------------------------
   feed_purchased <- feed_purchased_qlty |>

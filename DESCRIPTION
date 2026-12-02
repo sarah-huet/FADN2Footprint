@@ -11,7 +11,7 @@ Authors@R: c(person("Sarah", "Huet",
                     comment = c(ORCID = "0000-0001-8581-2814"),
                     role = c("aut")),
              person("INRAE", role = "cph"))
-URL: https://github.com/sarah-huet/FADN2Footprint
+URL: https://github.com/sarah-huet/FADN2Footprint, https://sarah-huet.github.io/FADN2Footprint/
 BugReports: https://github.com/sarah-huet/FADN2Footprint/issues
 Description: Infers agricultural practices and computes environmental footprints
     from Farm Accountancy Data Network (FADN) data.

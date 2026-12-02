@@ -420,10 +420,10 @@ f_pseudoherd_cattle <- function(object,
             ifelse(Qobs_b > 0, (rt_j * Qobs_b * offspring), 0) ~ "juveniles",
         ## Qobs_b >= ^Q_b estimated from juveniles & >= ^Q_b estimated from fattening
         Qobs_b >=
-          ifelse(Qobs_j > 0, (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring, 0) &
+          ifelse(Qobs_j > 0, (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring - LCOWDAIR_Qobs, 0) &
           Qobs_b >=
             ifelse(Qobs_f > 0,
-                   (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring,
+                   (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring - LCOWDAIR_Qobs,
                    0) ~ "breeders" # ,
         # .default = ifelse(LCOWDAIR_Qobs >0 | LCOWOTH_Qobs >0, "breeders", NA)
       )
@@ -440,8 +440,8 @@ f_pseudoherd_cattle <- function(object,
         Q_max == "breeders" ~ (rt_f * Qobs_b * offspring) * remove_juv,
       ),
       Qeq_b_meat = dplyr::case_when(
-        Q_max == "juveniles" ~ (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring,
-        Q_max == "fattening" ~ (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring,
+        Q_max == "juveniles" ~ (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring - LCOWDAIR_Qobs,
+        Q_max == "fattening" ~ (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring - LCOWDAIR_Qobs,
         Q_max == "breeders" ~ Qobs_b
       )
     ) |>

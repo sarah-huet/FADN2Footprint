@@ -837,8 +837,8 @@ allocation_data <- data.frame(
         "$$t_f \\cdot \\bar{Q}_{b} \\cdot \\text{Offsprings} \\cdot adj_{\\text{veal}}$$"
     ),
     col_b = c(
-        "$$ \\left( \\frac{\\bar{Q}_{j, meat}}{t_{j, meat}} + \\frac{\\bar{Q}_{j, milk}}{t_{j,milk}} \\right) \\cdot \\frac{1}{\\text{Offsprings}}$$",
-        "$$\\left( \\frac{\\bar{Q}_{f, meat}}{t_{f, meat}} + \\frac{\\bar{Q}_{f, milk}}{t_{f,milk}} \\right) \\cdot \\frac{1}{\\text{Offsprings}}$$",
+        "$$ \\left( \\frac{\\bar{Q}_{j, meat}}{t_{j, meat}} + \\frac{\\bar{Q}_{j, milk}}{t_{j,milk}} \\right) \\cdot \\frac{1}{\\text{Offsprings}} - \\bar{Q}_{LCOWDAIR}$$",
+        "$$\\left( \\frac{\\bar{Q}_{f, meat}}{t_{f, meat}} + \\frac{\\bar{Q}_{f, milk}}{t_{f,milk}} \\right) \\cdot \\frac{1}{\\text{Offsprings}} - \\bar{Q}_{LCOWDAIR}$$",
         "—"
     ),
     stringsAsFactors = FALSE

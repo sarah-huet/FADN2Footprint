@@ -12,6 +12,7 @@ Infers agricultural practices and computes environmental footprints from Farm Ac
 Useful links:
 \itemize{
   \item \url{https://github.com/sarah-huet/FADN2Footprint}
+  \item \url{https://sarah-huet.github.io/FADN2Footprint/}
   \item Report bugs at \url{https://github.com/sarah-huet/FADN2Footprint/issues}
 }
 
@@ -21,6 +22,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Sarah Huet \email{huetsarah49@live.fr} (\href{https://orcid.org/0000-0002-5449-6959}{ORCID})
   \item Valentin Bellassen \email{valentin.bellassen@inrae.fr} (\href{https://orcid.org/0000-0001-8581-2814}{ORCID})
 }
 

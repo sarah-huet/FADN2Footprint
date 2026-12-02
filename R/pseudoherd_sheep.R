@@ -13,7 +13,7 @@
 #'   which(as.numeric(mock_data$fadn_fict$YEAR) >= 2017)[1], ,
 #'   drop = FALSE
 #' ]
-#' fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
+#' fadn_fict_obj <- data_4FADN2Footprint(fadn_fict)
 #' f_pseudoherd_sheep(object = fadn_fict_obj)
 #'
 #' @concept practice-pseudoherd
@@ -29,7 +29,7 @@ f_pseudoherd_sheep <- function(object,
     stop("Input must be a valid 'FADN2Footprint' object.")
   }
 
-  id_cols = object@traceability$id_cols
+  id_cols <- object@traceability$id_cols
 
   ## Steps:
   ## 1. Model farm rearing process
@@ -43,7 +43,7 @@ f_pseudoherd_sheep <- function(object,
   # 2. On-farm herd activities ---------------------------------------------------------------------------------
 
   herd_activities <- f_herd_activities(object) |>
-       dplyr::filter(species == "sheep")
+    dplyr::filter(species == "sheep")
 
   # 3. Allocate dairy ewes and their replacement animals to milk -------------
 
@@ -70,32 +70,32 @@ f_pseudoherd_sheep <- function(object,
   }
 
   pseudoherd_sheep_milk <- herd_sheep_milk |>
-       # add rearing parameters
-       dplyr::left_join(herd_rearing_param_sheep, by = id_cols) |>
-       # estimate observed quantities and times for each production process step
-       # first estimate how many animals are needed to renew the dairy ewes
-       dplyr::mutate(
-            LEWEBRE_Qeq_milk = ifelse(LEWEBRE_Qobs_milk > 0, LEWEBRE_Qobs_milk, 0),
+    # add rearing parameters
+    dplyr::left_join(herd_rearing_param_sheep, by = id_cols) |>
+    # estimate observed quantities and times for each production process step
+    # first estimate how many animals are needed to renew the dairy ewes
+    dplyr::mutate(
+      LEWEBRE_Qeq_milk = ifelse(LEWEBRE_Qobs_milk > 0, LEWEBRE_Qobs_milk, 0),
 
-            ## we estimate other sheep category based on the dairy ewes, to ensure dairy ewe renewal
-            LSHEPOTH_Qeq_milk = ifelse(
-                 LEWEBRE_Qobs_milk > 0,
-                 pmax(LSHEPOTH_Qobs_milk, rt_LSHEPOTH * (LEWEBRE_Qeq_milk / rt_LEWEBRE)),
-                 0
-            )
-       ) |>
-       dplyr::select(
-            tidyselect::all_of(id_cols),
-            dplyr::matches("Qeq_milk")
-       ) |>
-       tidyr::pivot_longer(
-            cols = dplyr::matches("Qeq_milk"),
-            names_to = "FADN_code_letter",
-            values_to = "Qeq_milk"
-       ) |>
-       dplyr::mutate(
-            FADN_code_letter = gsub("_Qeq_milk", "", FADN_code_letter)
-       )
+      ## we estimate other sheep category based on the dairy ewes, to ensure dairy ewe renewal
+      LSHEPOTH_Qeq_milk = ifelse(
+        LEWEBRE_Qobs_milk > 0,
+        pmax(LSHEPOTH_Qobs_milk, rt_LSHEPOTH * (LEWEBRE_Qeq_milk / rt_LEWEBRE)),
+        0
+      )
+    ) |>
+    dplyr::select(
+      tidyselect::all_of(id_cols),
+      dplyr::matches("Qeq_milk")
+    ) |>
+    tidyr::pivot_longer(
+      cols = dplyr::matches("Qeq_milk"),
+      names_to = "FADN_code_letter",
+      values_to = "Qeq_milk"
+    ) |>
+    dplyr::mutate(
+      FADN_code_letter = gsub("_Qeq_milk", "", FADN_code_letter)
+    )
 
   ## MEAT ----
 
@@ -174,32 +174,33 @@ f_pseudoherd_sheep <- function(object,
   ## with each other via the offspring/residence-time relationship.
 
   herd_sheep_meat_eq <- herd_sheep_meat_aggr |>
-       # add herd cattle milk for estimation
-       dplyr::left_join(
-            herd_sheep_milk |>
-                 dplyr::select(
-                      dplyr::all_of(id_cols),
-                      LSHEPOTH_Qobs_milk,
-                      LEWEBRE_Qobs_milk
-                 ),
-            by = id_cols
-       ) |>
-       # juveniles sold for slaughter never reach the fattening stage
-       # when estimating the juveniles or breeders from fattening, "add" juveniles sold for slaughter
-       # When estimating the fattening from juveniles or breeders, "remove" juveniles sold for slaughter
-       dplyr::mutate(
-            remove_juv = ifelse(
-                 LSHEPOTH_SSN > 0 & LSHEPOTH_Fout > 0,
-                 (LSHEPOTH_Fout - LSHEPOTH_SSN) / LSHEPOTH_Fout,
-                 0
-            )
-       ) |>
+    # add herd cattle milk for estimation
+    dplyr::left_join(
+      herd_sheep_milk |>
+        dplyr::select(
+          dplyr::all_of(id_cols),
+          LSHEPOTH_Qobs_milk,
+          LEWEBRE_Qobs_milk
+        ),
+      by = id_cols
+    ) |>
+    # juveniles sold for slaughter never reach the fattening stage
+    # when estimating the juveniles or breeders from fattening, "add" juveniles sold for slaughter
+    # When estimating the fattening from juveniles or breeders, "remove" juveniles sold for slaughter
+    dplyr::mutate(
+      remove_juv = ifelse(
+        LSHEPOTH_SSN > 0 & LSHEPOTH_Fout > 0,
+        (LSHEPOTH_Fout - LSHEPOTH_SSN) / LSHEPOTH_Fout,
+        0
+      )
+    ) |>
     dplyr::mutate(
       Q_max = case_when(
         ## Qobs_o >= ^Q_o|b estimated from breeders
-        Qobs_o >= ifelse(Qobs_b>0,
-                         (rt_o*Qobs_b*offspring)* remove_juv,
-                         0) ~ "others",
+        Qobs_o >= ifelse(Qobs_b > 0,
+          (rt_o * Qobs_b * offspring) * remove_juv,
+          0
+        ) ~ "others",
         ## otherwise, breeders is the limiting category
         .default = "breeders"
       )
@@ -210,15 +211,15 @@ f_pseudoherd_sheep <- function(object,
         Q_max == "breeders" ~ (rt_o * Qobs_b * offspring * remove_juv)
       ),
       Qeq_b = case_when(
-        Q_max == "others" ~ (Qobs_o/rt_o) * (1/offspring) - LEWEBRE_Qobs_milk,
+        Q_max == "others" ~ (Qobs_o / rt_o) * (1 / offspring) - LEWEBRE_Qobs_milk,
         Q_max == "breeders" ~ Qobs_b
       )
     ) |>
-       # check that Qeq >= Qobs
-       dplyr::mutate(
-            Qeq_o = pmax(Qeq_o, Qobs_o, na.rm = TRUE),
-            Qeq_b = pmax(Qeq_b, Qobs_b, na.rm = TRUE)
-       )
+    # check that Qeq >= Qobs
+    dplyr::mutate(
+      Qeq_o = pmax(Qeq_o, Qobs_o, na.rm = TRUE),
+      Qeq_b = pmax(Qeq_b, Qobs_b, na.rm = TRUE)
+    )
 
   # View(herd_sheep_meat_eq |> summarise(across(everything(), ~sum(is.na(.x)))) |> tidyr::pivot_longer(cols = everything()))
   # View(herd_sheep_meat_eq |> tidyr::pivot_longer(cols = -c(ID,YEAR,NUTS2,Q_max)) |> dplyr::filter(value >0))
@@ -243,7 +244,7 @@ f_pseudoherd_sheep <- function(object,
       values_to = "Qeq_meat"
     ) |>
     dplyr::mutate(
-      FADN_code_letter = gsub("_Qeq_meat","",FADN_code_letter)
+      FADN_code_letter = gsub("_Qeq_meat", "", FADN_code_letter)
     ) |>
     # round values
     dplyr::mutate(
@@ -251,13 +252,15 @@ f_pseudoherd_sheep <- function(object,
     )
 
 
-
   # Output ----
 
   pseudoherd_sheep <- list(
     # rearing parameters
     rearing_param = herd_sheep_meat_aggr |>
-      dplyr::select(tidyselect::all_of(object@traceability$id_cols),matches("rt_|t_1st|offspring")),
+      dplyr::select(
+        tidyselect::all_of(object@traceability$id_cols),
+        matches("rt_|t_1st|offspring")
+      ),
     # milk and meat pseudo herd
     pseudoherd = pseudoherd_sheep_milk |>
       dplyr::left_join(
@@ -269,5 +272,4 @@ f_pseudoherd_sheep <- function(object,
 
 
   return(pseudoherd_sheep)
-
 }

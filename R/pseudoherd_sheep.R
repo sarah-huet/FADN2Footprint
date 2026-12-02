@@ -184,16 +184,6 @@ f_pseudoherd_sheep <- function(object,
                  ),
             by = id_cols
        ) |>
-       dplyr::mutate(
-         Qobs_o = pmax(
-           Qobs_o - dplyr::coalesce(LSHEPOTH_Qobs_milk, 0),
-           0
-         ),
-         Qobs_b = pmax(
-           Qobs_b - dplyr::coalesce(LEWEBRE_Qobs_milk, 0),
-           0
-         )
-       ) |>
        # juveniles sold for slaughter never reach the fattening stage
        # when estimating the juveniles or breeders from fattening, "add" juveniles sold for slaughter
        # When estimating the fattening from juveniles or breeders, "remove" juveniles sold for slaughter
@@ -201,7 +191,7 @@ f_pseudoherd_sheep <- function(object,
             remove_juv = ifelse(
                  LSHEPOTH_SSN > 0 & LSHEPOTH_Fout > 0,
                  (LSHEPOTH_Fout - LSHEPOTH_SSN) / LSHEPOTH_Fout,
-                 1
+                 0
             )
        ) |>
     dplyr::mutate(
@@ -220,7 +210,7 @@ f_pseudoherd_sheep <- function(object,
         Q_max == "breeders" ~ (rt_o * Qobs_b * offspring * remove_juv)
       ),
       Qeq_b = case_when(
-        Q_max == "others" ~ (Qobs_o/rt_o) * (1/offspring),
+        Q_max == "others" ~ (Qobs_o/rt_o) * (1/offspring) - LEWEBRE_Qobs_milk,
         Q_max == "breeders" ~ Qobs_b
       )
     ) |>
@@ -274,16 +264,6 @@ f_pseudoherd_sheep <- function(object,
         pseudoherd_sheep_meat,
         by = c(id_cols, "FADN_code_letter")
       ) |>
-      dplyr::left_join(
-        herd_activities |>
-          dplyr::select(
-            dplyr::all_of(id_cols),
-            FADN_code_letter,
-            Qobs
-          ),
-        by = c(id_cols, "FADN_code_letter")
-      ) |>
-      dplyr::mutate(Qobs = dplyr::coalesce(Qobs, 0)) |>
       dplyr::mutate(species = "sheep")
   )
 

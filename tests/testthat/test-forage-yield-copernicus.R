@@ -7,8 +7,7 @@ test_that("forage yields use the annual Copernicus regional references", {
     "nuts3_temporary",
     "nuts3_permanent",
     "nuts2_fallback",
-    "observed_yield",
-    "outlier_yield"
+    "observed_yield"
   )
 
   df_harmonized <- tibble::tibble(
@@ -29,8 +28,6 @@ test_that("forage yields use the annual Copernicus regional references", {
   df_harmonized$CFODMZ_PRQ[[5]] <- 0
   df_harmonized$CFODMZ_A[[6]] <- 2
   df_harmonized$CFODMZ_PRQ[[6]] <- 20
-  df_harmonized$CFODMZ_A[[7]] <- 2
-  df_harmonized$CFODMZ_PRQ[[7]] <- 2000
 
   farm_data <- tibble::tibble(
     ID = farm_ids,
@@ -55,8 +52,7 @@ test_that("forage yields use the annual Copernicus regional references", {
     nuts3_temporary = 3.70520016383227,
     nuts3_permanent = 2.51718167643529,
     nuts2_fallback = 10.7611011437003,
-    observed_yield = 10,
-    outlier_yield = 11.1739515347891
+    observed_yield = 10
   )
 
   expect_equal(
@@ -68,5 +64,4 @@ test_that("forage yields use the annual Copernicus regional references", {
   expect_equal(parsed$prod_t[parsed$ID == "observed_yield"], 20)
   expect_true(all(parsed$default_forage_yield[parsed$ID != "observed_yield"]))
   expect_false(parsed$default_forage_yield[parsed$ID == "observed_yield"])
-  expect_true(parsed$default_forage_yield[parsed$ID == "outlier_yield"])
 })

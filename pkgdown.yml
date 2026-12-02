@@ -1,0 +1,14 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  A1-FADN2Footprint-basics: A1-FADN2Footprint-basics.html
+  A2-data-preparation: A2-data-preparation.html
+  A3-practice-inference: A3-practice-inference.html
+  A4-footprint-models: A4-footprint-models.html
+  B1-method-practice-inference: B1-method-practice-inference.html
+  B2-method-footprint-models: B2-method-footprint-models.html
+last_built: 2026-12-02T09:37Z
+urls:
+  reference: https://sarah-huet.github.io/FADN2Footprint/reference
+  article: https://sarah-huet.github.io/FADN2Footprint/articles

@@ -88,7 +88,8 @@ f_pseudoherd_animals <- function(object,
                 list(
                         pseudoherd_cattle$pseudoherd,
                         pseudoherd_swine$pseudoherd,
-                        pseudoherd_poultry$pseudoherd
+                        pseudoherd_poultry$pseudoherd,
+                        pseudoherd_sheep$pseudoherd
                 )
         ) |>
                 # keep only FADN_code_letter

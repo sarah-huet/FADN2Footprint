@@ -110,3 +110,81 @@ test_that("meat breeders are calved cows and replacement heifers are fattening",
   expect_equal(get_value("LBOV1_2F_breeders", "Qeq_meat"), 25)
   expect_equal(get_value("LBOV1_2F", "Qeq_meat"), 37.5)
 })
+
+test_that("cattle meat balance uses one milk renewal flow across stages", {
+  data("mock_data", package = "FADN2Footprint")
+  mock_farms <- mock_data$fadn_fict
+  row <- which(as.numeric(mock_farms$YEAR) >= 2017)[1]
+  object <- data_4FADN2Footprint(mock_farms[row, , drop = FALSE])
+  id_cols <- object@traceability$id_cols
+  parameters <- f_herd_rearing_param_cattle(object) |>
+    dplyr::mutate(
+      LCOWDAIR_Qobs = 20,
+      rt_LCOWDAIR = 1,
+      rt_LBOV1 = 1,
+      offspring_cows = 1,
+      rt_LBOV1_2M_slaughter = 1,
+      rt_LBOV2 = 1,
+      rt_LBOV1_2F_fattening_slaughter = 1,
+      rt_LHEIFBRE = 1,
+      rt_LBOV1_2F_breeders = 1,
+      LBOV1_2M_SSN = 0,
+      LBOV1_2M_Fout = 0,
+      LBOV1_2F_SSN = 0,
+      LBOV1_2F_Fout = 10,
+      LBOV1_2F_fattening_Fout = 0,
+      LBOV1_2F_breeders_Fout = 10,
+      LBOV1_SSN = 1,
+      LBOV1_Fout = 2
+    )
+  activities <- object@farm |>
+    dplyr::select(dplyr::all_of(id_cols)) |>
+    tidyr::expand_grid(
+      FADN_code_letter = c(
+        "LCOWDAIR", "LCOWOTH", "LBOV1", "LHEIFBRE", "LBOV1_2F",
+        "LBOV1_2F_fattening", "LBOV1_2F_breeders"
+      )
+    ) |>
+    dplyr::mutate(
+      Qobs = dplyr::case_when(
+        FADN_code_letter == "LCOWDAIR" ~ 20,
+        FADN_code_letter == "LCOWOTH" ~ 5,
+        FADN_code_letter == "LBOV1" ~ 20,
+        FADN_code_letter == "LHEIFBRE" ~ 200,
+        FADN_code_letter == "LBOV1_2F" ~ 30,
+        FADN_code_letter == "LBOV1_2F_fattening" ~ 10,
+        .default = 20
+      ),
+      Qobs_milk = dplyr::case_when(
+        FADN_code_letter == "LCOWDAIR" ~ 20,
+        FADN_code_letter %in% c("LHEIFBRE", "LBOV1_2F_breeders") ~ 20,
+        .default = 0
+      ),
+      Qobs_meat = pmax(Qobs - Qobs_milk, 0),
+      species = "cattle"
+    )
+  testthat::local_mocked_bindings(
+    f_herd_rearing_param_cattle = function(...) parameters,
+    f_herd_activities = function(...) activities,
+    .package = "FADN2Footprint"
+  )
+
+  first_result <- f_pseudoherd_cattle(object)$pseudoherd
+  meat_rows <- first_result |>
+    dplyr::filter(species == "cattle", Qobs_meat > 0)
+  expect_false(anyNA(meat_rows$Q_max))
+  expect_true(all(is.finite(meat_rows$Qeq_meat)))
+  expect_equal(
+    first_result$Qeq_meat[first_result$FADN_code_letter == "LCOWOTH"],
+    105
+  )
+
+  activities$Qobs_milk[activities$FADN_code_letter == "LHEIFBRE"] <- 10
+  second_result <- f_pseudoherd_cattle(object)$pseudoherd
+  expect_equal(
+    second_result$Qeq_meat[match(
+      first_result$FADN_code_letter, second_result$FADN_code_letter
+    )],
+    first_result$Qeq_meat
+  )
+})

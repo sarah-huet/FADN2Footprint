@@ -391,6 +391,13 @@ f_pseudoherd_cattle <- function(object,
     # when estimating the juveniles or breeders from fattening, "add" juveniles sold for slaughter
     # When estimating the fattening from juveniles or breeders, "remove" juveniles sold for slaughter
     dplyr::mutate(
+      # Use the dairy-cow replacement requirement once; the two heifer
+      # categories are successive stages of the same annual cohort.
+      milk_renewal_flow = dplyr::if_else(
+        is.finite(rt_LCOWDAIR) & rt_LCOWDAIR > 0,
+        dplyr::coalesce(LCOWDAIR_Qobs_milk, 0) / rt_LCOWDAIR,
+        0
+      ),
       # add_juv = ifelse(LBOV1_SN >0 & LBOV1_SRN >0, LBOV1_SN/LBOV1_SRN, LBOV1_SSN/LBOV1_Qobs_meat),
       # remove_juv = ifelse(LBOV1_SN >0 & LBOV1_SRN >0, LBOV1_SRN/LBOV1_SN, LBOV1_Qobs_meat/LBOV1_SSN)
       # add_juv = ifelse(LBOV1_SN > 0 & LBOV1_SRN > 0, LBOV1_SN / LBOV1_SRN, 1),
@@ -405,43 +412,77 @@ f_pseudoherd_cattle <- function(object,
     dplyr::mutate(
       Q_max = case_when(
         ## Qobs_f >= ^Q_f estimated from juveniles & >= ^Q_f estimated from breeders
-        Qobs_f >= ifelse(Qobs_j > 0, (rt_f * (Qobs_j / 1)) * remove_juv, 0) &
-          ### we consider that calves involved in the following rearing stage have a residence time of 1 year
+        Qobs_f >= ifelse(
+          Qobs_j > 0,
+          (rt_f * (Qobs_j / rt_j + milk_renewal_flow)) * remove_juv,
+          0
+        ) &
+          ### Include the annual dairy replacement flow in the linked stage estimate.
           Qobs_f >=
             ifelse(
               Qobs_b > 0,
-              (rt_f * Qobs_b * offspring) * remove_juv,
+              (rt_f * (Qobs_b * offspring + milk_renewal_flow)) * remove_juv,
               0
             ) ~ "fattening",
         ## Qobs_j >= ^Q_j estimated from fattening & >= ^Q_j estimated from breeders
-        Qobs_j >= ifelse(Qobs_f > 0, (1 * (Qobs_f / rt_f) * (1 / remove_juv)), 0) &
-          ### we consider that calves involved in the following rearing stage have a residence time of 1 year
+        Qobs_j >= ifelse(
+          Qobs_f > 0 & remove_juv > 0,
+          pmax(
+            rt_j * (Qobs_f / (rt_f * remove_juv) - milk_renewal_flow),
+            0
+          ),
+          0
+        ) &
+          ### Include the annual dairy replacement flow in the linked stage estimate.
           Qobs_j >=
-            ifelse(Qobs_b > 0, (rt_j * Qobs_b * offspring), 0) ~ "juveniles",
+            ifelse(
+              Qobs_b > 0,
+              (rt_j * (Qobs_b * offspring + milk_renewal_flow)),
+              0
+            ) ~ "juveniles",
         ## Qobs_b >= ^Q_b estimated from juveniles & >= ^Q_b estimated from fattening
         Qobs_b >=
-          ifelse(Qobs_j > 0, (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring, 0) &
+          ifelse(
+            Qobs_j > 0,
+            (Qobs_j / rt_j + milk_renewal_flow) / offspring,
+            0
+          ) &
           Qobs_b >=
-            ifelse(Qobs_f > 0,
-                   (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring,
-                   0) ~ "breeders" # ,
+            ifelse(
+              Qobs_f > 0,
+              (Qobs_f / rt_f + milk_renewal_flow) / offspring,
+              0
+            ) ~ "breeders" # ,
         # .default = ifelse(LCOWDAIR_Qobs >0 | LCOWOTH_Qobs >0, "breeders", NA)
       )
     ) |>
     dplyr::mutate(
       Qeq_j_meat = dplyr::case_when(
         Q_max == "juveniles" ~ Qobs_j,
-        Q_max == "fattening" ~ (rt_j * (Qobs_f / rt_f)),
-        Q_max == "breeders" ~ (rt_j * Qobs_b * offspring)
+        Q_max == "fattening" ~
+          ifelse(
+            remove_juv > 0,
+            pmax(
+              rt_j * (Qobs_f / (rt_f * remove_juv) - milk_renewal_flow),
+              0
+            ),
+            0
+          ),
+        Q_max == "breeders" ~
+          (rt_j * (Qobs_b * offspring + milk_renewal_flow))
       ),
       Qeq_f_meat = dplyr::case_when(
-        Q_max == "juveniles" ~ (rt_f * (Qobs_j / rt_j)) * remove_juv,
+        Q_max == "juveniles" ~
+          (rt_f * (Qobs_j / rt_j + milk_renewal_flow)) * remove_juv,
         Q_max == "fattening" ~ Qobs_f,
-        Q_max == "breeders" ~ (rt_f * Qobs_b * offspring) * remove_juv,
+        Q_max == "breeders" ~
+          (rt_f * (Qobs_b * offspring + milk_renewal_flow)) * remove_juv,
       ),
       Qeq_b_meat = dplyr::case_when(
-        Q_max == "juveniles" ~ (Qobs_j / rt_j + LBOV1_Qobs_milk / 1) * 1 / offspring,
-        Q_max == "fattening" ~ (Qobs_f / rt_f + LBOV1_2F_breeders_Qobs_milk / rt_LBOV1_2F_breeders + LHEIFBRE_Qobs_milk / rt_LHEIFBRE) * 1 / offspring,
+        Q_max == "juveniles" ~
+          (Qobs_j / rt_j + milk_renewal_flow) / offspring,
+        Q_max == "fattening" ~
+          (Qobs_f / rt_f + milk_renewal_flow) / offspring,
         Q_max == "breeders" ~ Qobs_b
       )
     ) |>

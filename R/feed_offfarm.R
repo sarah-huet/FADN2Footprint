@@ -187,7 +187,7 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
     )
 
   ## Estimate average yields
-  Sailley_feed_yield <- data_extra$Sailley_2021_feed_flows |>
+  Sailley_feed_yield_by_crop <- data_extra$Sailley_2021_feed_flows |>
     dplyr::select(Sailley_feed, FADN_code_feed) |>
     tidyr::separate_longer_delim(FADN_code_feed, ";") |>
     dplyr::filter(!is.na(FADN_code_feed)) |>
@@ -204,9 +204,25 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
       .crop_dry_matter(),
       by = c("FADN_code_feed" = "FADN_code_letter")
     ) |>
-    dplyr::mutate(
-      avrg_FADN_yield = avrg_FADN_yield * crop_dm_fraction
-    ) |>
+    dplyr::mutate(avrg_FADN_yield = avrg_FADN_yield * crop_dm_fraction)
+
+  missing_dm_categories <- Sailley_feed_yield_by_crop |>
+    dplyr::filter(!is.finite(crop_dm_fraction)) |>
+    dplyr::distinct(Sailley_feed) |>
+    dplyr::semi_join(
+      feed_purchased_qty0 |>
+        dplyr::distinct(Sailley_feed),
+      by = "Sailley_feed"
+    )
+  if (nrow(missing_dm_categories) > 0) {
+    warning(
+      "Yield averages exclude crops without crop dry matter references for: ",
+      paste(missing_dm_categories$Sailley_feed, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  Sailley_feed_yield <- Sailley_feed_yield_by_crop |>
     # average
     dplyr::summarise(
       yield = mean(avrg_FADN_yield, na.rm = TRUE),

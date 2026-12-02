@@ -1,4 +1,4 @@
-url: https://github.com/sarah-huet/FADN2Footprint
+url: https://sarah-huet.github.io/FADN2Footprint/
 BugReports: https://github.com/sarah-huet/FADN2Footprint/issues
 
 
@@ -13,7 +13,7 @@ navbar:
   components:
     intro:
       text: "Get Started"
-      href: articles/fadn2footprint.html
+      href: articles/A1-FADN2Footprint-basics.html
     articles:
       text: "Methodology & Guides"
       menu:

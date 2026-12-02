@@ -419,7 +419,9 @@
     ) |>
     dplyr::mutate(
       # Calculate raw yield (tonnes / ha)
-      yield = prod_t / area_ha
+      yield = ifelse(area_ha >0,
+                     prod_t / area_ha,
+                     NA_real_)
     ) |>
     # Clean rows: remove entries with no valid numeric data or missing area
     dplyr::filter(
@@ -533,6 +535,7 @@
         forage_yield_nuts3,
         forage_yield_nuts2
       ),
+      # default forage yield
       default_forage_yield = ifelse(
         !is.na(forage_type) &
           !is.na(forage_reference_yield) &
@@ -545,6 +548,14 @@
         forage_reference_yield,
         yield
       ),
+      # add threshold for aberrant yields
+      yield_ratio = yield / forage_reference_yield,
+      yield = ifelse(
+           yield_ratio <0.3 | yield_ratio > 3,
+           forage_reference_yield,
+           yield
+      ),
+     # default forage production
       default_forage_prod = ifelse(
         !is.na(forage_type) &
           !is.na(forage_reference_yield) &

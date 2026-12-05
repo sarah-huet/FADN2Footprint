@@ -70,12 +70,6 @@ doc/
 data/unzipped/
 data/raw/hrl_grassland/
 
-# Heavy unneeded folder
-inst/ext_data/EF_parameters/
-inst/ext_data/EUROSTAT_prices/
-inst/ext_data/ref_fuel/
-inst/ext_data/UNFCCC_ghg_inventories/
-inst/ext_data/mock*/
 
 # Agents and Agent-generated reports (regenerable, not source of truth)
 AI_agents/
@@ -86,7 +80,7 @@ ARCHITECTURE.md
 CONTRIBUTING.md
 ISSUES_FOUND.md
 STATUS.md
-.github/agents/*.md
+
 
 # Temporary files
 tmp*

@@ -103,15 +103,15 @@
 
 
 f_herd_feed <- function(object,
-                        overwrite = FALSE){
+                        overwrite = FALSE) {
   if (!inherits(object, "FADN2Footprint")) {
     stop("Input must be a valid 'FADN2Footprint' object.")
   }
 
 
-  if (!is.null(object@practices$herding$feed)&& !overwrite) {
+  if (!is.null(object@practices$herding$feed) && !overwrite) {
     message("Using cached values stored in object@practices$herding$feed.")
-    return(object@practices$herding$feed)  # use cached value
+    return(object@practices$herding$feed) # use cached value
   }
 
   ## Steps:
@@ -122,19 +122,21 @@ f_herd_feed <- function(object,
 
   # 1. Retrieve observed herd structure ---------------------------------------------------------------------------------
 
-  herd_activity = f_herd_activities(object, overwrite = overwrite)
+  herd_activity <- f_herd_activities(object, overwrite = overwrite)
 
   # 2. Estimate livestock intake of feed (both produced and purchased) ---------------------------------------------------------------------------------
 
-  feed_produced = f_feed_onfarm(object, overwrite = overwrite)
+  feed_produced <- f_feed_onfarm(object, overwrite = overwrite)
 
-  feed_purchased = f_feed_offfarm(object, overwrite = overwrite)
+  feed_purchased <- f_feed_offfarm(object, overwrite = overwrite)
 
   feed_intake <- bind_rows(
     feed_produced |>
       dplyr::mutate(feed_origin = "feed_produced"),
     feed_purchased |>
-      dplyr::mutate(feed_origin = "feed_purchased"))
+      dplyr::mutate(feed_origin = "feed_purchased")
+  )
+
 
   # 3. Combine herd structure with feed ---------------------------------------------------------------------------------
 
@@ -146,7 +148,8 @@ f_herd_feed <- function(object,
   ) |>
     # area for livestock category
     dplyr::mutate(
-      area_ha_livcat = DM_t_livcat / yield) |>
+      area_ha_livcat = DM_t_livcat / yield
+    ) |>
     # DM of each crop by animal: t DM animal-1 y-1
     dplyr::mutate(
       dplyr::across(
@@ -156,36 +159,64 @@ f_herd_feed <- function(object,
       )
     )
 
+  ## Winsorize feed intake values to remove extreme outliers
+  ### We estimate the 99th percentile of the total feed DM intake per animal for each livestock category to identify extreme outliers.
+  ### We do not group by country to avoid winsorizing based on country-specific distributions.
+  # We winsorize based on the total DM_t_anim variable, which represents the total feed intake per animal
+  herd_feed_detail <- herd_feed_detail |>
+    # estimate total feed intake per animal to identify extreme outliers
+    dplyr::mutate(
+      DM_t_anim_tot = sum(DM_t_anim, na.rm = TRUE),
+      .by = c(dplyr::all_of(object@traceability$id_cols), FADN_code_letter)
+    ) |>
+    # estimate 99th percentile of all variables ending with "_anim" using mutate and across
+    dplyr::mutate(
+      DM_t_anim_q99 = quantile(DM_t_anim_tot, 0.99, na.rm = TRUE, names = FALSE),
+      .by = c(FADN_code_letter)
+    ) |>
+    # winsorize values based on the 99th percentile of the total DM intake per animal
+    dplyr::mutate(
+      winsorized = ifelse(DM_t_anim_tot > DM_t_anim_q99, TRUE, FALSE),
+      dplyr::across(
+        dplyr::matches("_livcat$|_anim$"),
+        ~ ifelse(winsorized, .x * (DM_t_anim_q99 / DM_t_anim_tot), .x),
+        .names = "{.col}"
+      )
+    )
+
+
   ## Total feed per livestock category ----
   feed_intake <- herd_feed_detail |>
     # estimate total feed intake per animal
-    dplyr::group_by(dplyr::across(object@traceability$id_cols),
-                    FADN_code_letter,species,
-                    dplyr::across(dplyr::matches("Qobs"))) |>
+    dplyr::group_by(
+      dplyr::across(object@traceability$id_cols),
+      FADN_code_letter, species,
+      dplyr::across(dplyr::matches("Qobs"))
+    ) |>
     dplyr::summarise(
       DE_pc = weighted.mean(DE_pc, GE_MJ_anim, na.rm = TRUE),
-      GE_MJ_anim = sum(GE_MJ_anim,na.rm = T),
-      DM_t_anim = sum(DM_t_anim,na.rm = T),
+      GE_MJ_anim = sum(GE_MJ_anim, na.rm = T),
+      DM_t_anim = sum(DM_t_anim, na.rm = T),
       # add crude protein content
-      CP_p100 = sum(CP_t_livcat,na.rm = T) / sum(DM_t_livcat,na.rm = T) * 100,
-      Ash_p100 = sum(Ash_t_livcat,na.rm = T) / sum(DM_t_livcat,na.rm = T) * 100,
+      CP_p100 = sum(CP_t_livcat, na.rm = T) / sum(DM_t_livcat, na.rm = T) * 100,
+      Ash_p100 = sum(Ash_t_livcat, na.rm = T) / sum(DM_t_livcat, na.rm = T) * 100,
       .groups = "drop"
     )
 
   # Output ----
 
   return(list(
-    'feed_produced' = feed_produced,
-    'feed_purchased' = feed_purchased,
-    'feed_intake' = list(
-      'detail' = herd_feed_detail,
-      'total' = feed_intake))
-  )
-
+    "feed_produced" = feed_produced,
+    "feed_purchased" = feed_purchased,
+    "feed_intake" = list(
+      "detail" = herd_feed_detail,
+      "total" = feed_intake
+    )
+  ))
 }
 
 # Checks
-#nrow(herd_feed_detail) == length(unique(paste0(herd_feed_detail$ID,
+# nrow(herd_feed_detail) == length(unique(paste0(herd_feed_detail$ID,
 #                                               herd_feed_detail$YEAR,
 #                                               herd_feed_detail$FADN_code_letter,
 #                                               herd_feed_detail$FADN_code_feed,
@@ -193,7 +224,7 @@ f_herd_feed <- function(object,
 #                                               herd_feed_detail$feed_origin)))
 #
 
-#nrow(feed_intake) == length(unique(paste0(feed_intake$ID,
+# nrow(feed_intake) == length(unique(paste0(feed_intake$ID,
 #                                          feed_intake$YEAR,
 #                                          feed_intake$FADN_code_letter)))
 #

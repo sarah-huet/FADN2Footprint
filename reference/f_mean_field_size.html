@@ -87,57 +87,11 @@ cached GHGE results are ignored and computations are re-run.</p></dd>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> FADN2Footprint has only been validated for cereals (TF14=15) and dairy farms (TF14=45).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     Results for other types may be unreliable. Consider filtering your data first.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 213 columns contain only zeros and will be removed.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 213 are removed. Their names are stored in `object@traceability$columns$columns_removed`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected FADN column version: var_common</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing farm characteristics ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Farm-level variables kept in object:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 15 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    var_common DESCRIPTION                           Comment                Group</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> COUNTRY    Country (3 digits FADN acronym)       codes used by DG AGRI… FARM…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> TF_SUBP4   Subparticular TF (4 digits)           4-digit Calculated by… FARM…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> TF14       Type of Farming (14)                  farming type classifi… FARM…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> TF8        Type of Farming (8)                   farming type classifi… FARM…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> YEAR       Year                                  accounting year        FARM…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> ALTITUDE   Altitude Code                         code                   GENE…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> NUTS1      NUTS NUTS1                            only on demand - esti… GENE…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> NUTS2      NUTS NUTS2                            only on demand - esti… GENE…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> NUTS3      NUTS NUTS3                            only on demand - esti… GENE…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> ORGANIC    Organic farming Code                  From 2000              GENE…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> SIZC       Economic size class (cf. EU typology) Calculated by DG AGRI  GENE…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> ID         Unique Identifier                     Anonymous code allowi… REFE…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">13</span> SYS02      Farms represented                     number of farm repres… REFE…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">14</span> SE025      Total Utilised Agricultural Area      Area in ha             STAN…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">15</span> SE080      Total livestock units                 in Livestock unit (co… STAN…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing crop data ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your area variables are in hectare and your production variables are in tonnes.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Only variables for these crop codes are considered: CYNG, CWINEPGI, CWINEPDO, CWINEOTH, CWHTD, CWHTC, CWDED, CVEGUG, CVEGOTH, CVEGOF, CVEGMG, CUNUSEDLND, CTOMAT, CTOBAC, CSUGCN, CSUGBTTOP, CSUGBT, CSTRBER, CSTNFRUT, CSOYA, CSNFL, CRYE, CRICE, CRG, CRENTOUTLND, CRAPE, CRAISIN, CPOTST, CPOTOTH, CPOTD, CPOT, CPMFRUT, CPERMUG, CPEAR, CPEACH, CPEA, COWSHROT, COWCHRST, COTH, CORANG, CONION, COLVOIL, COLVFR, COLVBY, COLV, COAT, CNUT, CNURS, CMZ, CMUSH, CMELON, CMEDIC, CLTUCE, CLNTL, CLNDREADSOW, CLNDOTH, CLMON, CLINSED, CLEG, CKGAR, CHOP, CHEMP, CGRSXRG, CGRSTMP, CGRSNOUSESUB, CGRPWINPGI, CGRPWINPDO, CGRPWINOTH, CGRPTAB, CGRLC, CFRUTTRPL, CFRUTTMP, CFODRTBR, CFODOTH, CFODMZ, CFLWUG, CFLWOUT, CFLWCUT, CFLWB, CFLW, CFLNDSUB, CFLNDNOSUB, CFLND, CFLAX, CFIBOTH, CCRT, CCRPPROTOTH, CCRPPERMOTH, CCRPOILOTH, CCRPINDOTH, CCRNSWT, CCOTN, CCITRSML, CCITROTH, CCITRFRUT, CCFL, CCEROTH, CBRL, CBERRY, CARAOTH, CARALNDSED, CAPL</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> We keep only arable and grass land use types (see`data_extra$crops`). We remove other land uses, fallows and rented land (0% of initial crop x farm x year observations) and store them in `object@traceability$other_land_use`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> We remove 2 observations (66.67% of initial crop x farm x year observations) that had no area nor production. We store them in `object@traceability$removed_crops`.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing herd data ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your livestock variables are in the same units as those described in the dictionary (i.e., either livestock unit or number of animals).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Only variables for these livestock codes are considered: LSOWBRE, LSHEPOTH, LRABOTH, LRABBRE, LPLTROTH, LPLTRBROYL, LPIGOTH, LPIGLET, LPIGFAT, LHENSLAY, LHEIFFAT, LHEIFBRE, LGOATOTH, LGOATBRE, LEWEBRE, LEQD, LCOWOTH, LCOWDAIR, LBOV2, LBOV1_2M, LBOV1_2F, LBOV1</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing input data ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your input variables are in the same units as those described in the dictionary (i.e., euros or tonnes).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Only these input variables are considered: IGRFEDCNCTRPUR_V, IGRFEDCRSPUR_V, INUSE_Q, IPROT_V, IFULS_V (see dictionnary)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing output data ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Production variables must use dictionary units (EUR or tonnes).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Animal products considered: PWOOL, PMLKSHEP, PMLKGOAT, PMLKCOW, PMLKBUF, PHONEY, PEGGH, PEGGC</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Crop production and slaughtered animals are included.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Building FADN2Footprint object ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Data for 1 farms have been gathered into a FADN2Footprint object.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in dplyr::filter(var_dict, !is.na(needed_in_FADN2Footprint) &amp; !is.na(var_user)):</span> <span style="color: #00BBBB;">ℹ</span> In argument: `!is.na(needed_in_FADN2Footprint) &amp; !is.na(var_user)`.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Caused by error:</span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> object 'var_user' not found</span>
 <span class="r-in"><span><span class="fu">f_mean_field_size</span><span class="op">(</span>object <span class="op">=</span> <span class="va">fadn_fict_obj</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No landscape metrics available, returning NULL mean field size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'fadn_fict_obj' not found</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

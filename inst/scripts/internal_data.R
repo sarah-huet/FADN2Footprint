@@ -5,7 +5,7 @@ load(file.path("C:/Users/srhuet/OneDrive/Research/GitHub/FADN2Footprint", "R", "
 source(
   file.path(
     "C:/Users/srhuet/OneDrive/Research/GitHub/FADN2Footprint",
-    "inst", "scripts", "pseudoherd_reference_table.R"
+    "inst", "scripts", "dictionary_FADN.R"
   )
 )
 

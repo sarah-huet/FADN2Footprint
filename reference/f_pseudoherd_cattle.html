@@ -167,52 +167,11 @@ with both shares of LBOV1_2F allocated to the fattening stage.</p></li>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing crop data ~~~</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your area variables are in hectare and your production variables are in tonnes.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Only variables for these crop codes are considered: CYNG, CWINEPGI, CWINEPDO, CWINEOTH, CWHTD, CWHTC, CWDED, CVEGUG, CVEGOTH, CVEGOF, CVEGMG, CUNUSEDLND, CTOMAT, CTOBAC, CSUGCN, CSUGBTTOP, CSUGBT, CSTRBER, CSTNFRUT, CSOYA, CSNFL, CRYE, CRICE, CRG, CRENTOUTLND, CRAPE, CRAISIN, CPOTST, CPOTOTH, CPOTD, CPOT, CPMFRUT, CPERMUG, CPEAR, CPEACH, CPEA, COWSHROT, COWCHRST, COTH, CORANG, CONION, COLVOIL, COLVFR, COLVBY, COLV, COAT, CNUT, CNURS, CMZ, CMUSH, CMELON, CMEDIC, CLTUCE, CLNTL, CLNDREADSOW, CLNDOTH, CLMON, CLINSED, CLEG, CKGAR, CHOP, CHEMP, CGRSXRG, CGRSTMP, CGRSNOUSESUB, CGRPWINPGI, CGRPWINPDO, CGRPWINOTH, CGRPTAB, CGRLC, CFRUTTRPL, CFRUTTMP, CFODRTBR, CFODOTH, CFODMZ, CFLWUG, CFLWOUT, CFLWCUT, CFLWB, CFLW, CFLNDSUB, CFLNDNOSUB, CFLND, CFLAX, CFIBOTH, CCRT, CCRPPROTOTH, CCRPPERMOTH, CCRPOILOTH, CCRPINDOTH, CCRNSWT, CCOTN, CCITRSML, CCITROTH, CCITRFRUT, CCFL, CCEROTH, CBRL, CBERRY, CARAOTH, CARALNDSED, CAPL</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> We keep only arable and grass land use types (see`data_extra$crops`). We remove other land uses, fallows and rented land (0% of initial crop x farm x year observations) and store them in `object@traceability$other_land_use`</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> We remove 2 observations (66.67% of initial crop x farm x year observations) that had no area nor production. We store them in `object@traceability$removed_crops`.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing herd data ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your livestock variables are in the same units as those described in the dictionary (i.e., either livestock unit or number of animals).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Only variables for these livestock codes are considered: LSOWBRE, LSHEPOTH, LRABOTH, LRABBRE, LPLTROTH, LPLTRBROYL, LPIGOTH, LPIGLET, LPIGFAT, LHENSLAY, LHEIFFAT, LHEIFBRE, LGOATOTH, LGOATBRE, LEWEBRE, LEQD, LCOWOTH, LCOWDAIR, LBOV2, LBOV1_2M, LBOV1_2F, LBOV1</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing input data ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your input variables are in the same units as those described in the dictionary (i.e., euros or tonnes).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Only these input variables are considered: IGRFEDCNCTRPUR_V, IGRFEDCRSPUR_V, INUSE_Q, IPROT_V, IFULS_V (see dictionnary)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing output data ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Production variables must use dictionary units (EUR or tonnes).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Animal products considered: PWOOL, PMLKSHEP, PMLKGOAT, PMLKCOW, PMLKBUF, PHONEY, PEGGH, PEGGC</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Crop production and slaughtered animals are included.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Building FADN2Footprint object ~~~</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Data for 1 farms have been gathered into a FADN2Footprint object.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in dplyr::rename((function(df) {    if ("NUTS2" %in% colnames(df)) {        dplyr::left_join(df, ref_yields_nuts2, by = c(NUTS2 = "region",             .forage_year = "year", "forage_type"))    }    else {        dplyr::mutate(df, forage_yield = NA_real_)    }})(dplyr::rename((function(df) {    if ("NUTS3" %in% colnames(df)) {        dplyr::left_join(df, ref_yields_nuts3, by = c(NUTS3 = "region",             .forage_year = "year", "forage_type"))    }    else {        dplyr::mutate(df, forage_yield = NA_real_)    }})((function(df) {    if ("YEAR" %in% colnames(df)) {        dplyr::mutate(df, .forage_year = as.integer(as.character(YEAR)))    }    else {        dplyr::mutate(df, .forage_year = NA_integer_)    }})(dplyr::left_join(dplyr::left_join(crop_df1, forage_crop_mapping,     by = "FADN_code_letter"), dplyr::mutate(dplyr::select(farm_data,     dplyr::all_of(id_cols), dplyr::matches("NUTS")), dplyr::across(dplyr::matches("NUTS"),     as.character)), by = id_cols))), forage_yield_nuts3 = forage_yield)),     forage_yield_nuts2 = forage_yield):</span> Names must be unique.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> These names are duplicated:</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   * "forage_yield_nuts2" at locations 31 and 35.</span>
 <span class="r-in"><span><span class="fu">f_pseudoherd_cattle</span><span class="op">(</span>object <span class="op">=</span> <span class="va">fadn_fict_obj</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $rearing_param</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           ID YEAR COUNTRY rt_LCOWDAIR rt_LCOWOTH  rt_LBOV2 rt_LHEIFFAT</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 FARM_00002 2017     BEL       3.675   2.541702 0.5593854   0.8518519</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   rt_LBOV1_2M rt_LHEIFBRE rt_LBOV1_2F rt_LBOV1 t_1st_calve_heiffers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        0.25   0.7970588           1 0.978407              2.41285</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   offspring_cows rt_LBOV1_2F_fattening rt_LBOV1_2F_breeders t_1st_calve</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      0.8291874                     1                    1    2.410801</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   offspring_b rt_LBOV1_2F_fattening_rearing rt_LBOV1_2F_fattening_slaughter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   0.4806202                     0.9721669                               1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   rt_LBOV1_2M_rearing rt_LBOV1_2M_slaughter rt_LBOV1_rearing rt_LBOV1_slaughter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                0.05             0.6785714         0.978407          0.6596154</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $pseudoherd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 12</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ID         YEAR  COUNTRY FADN_code_letter    Qobs Qobs_milk Qobs_meat species</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> FARM_00002 2017  BEL     LBOV1_2F           0.748         0      0.75 cattle </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> FARM_00002 2017  BEL     LBOV1              1.39          0      1.39 cattle </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> FARM_00002 2017  BEL     LBOV2              0.802        <span style="color: #BB0000;">NA</span>      0.8  cattle </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> FARM_00002 2017  BEL     LBOV1_rearing      1.39          0      1.39 cattle </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> FARM_00002 2017  BEL     LBOV1_2F_breeders <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>    cattle </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> FARM_00002 2017  BEL     LCOWOTH           <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>    cattle </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: Qobs_eggs &lt;dbl&gt;, Qeq_milk &lt;dbl&gt;, Q_max &lt;chr&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   Qeq_meat &lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'fadn_fict_obj' not found</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

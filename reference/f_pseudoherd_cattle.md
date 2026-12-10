@@ -125,50 +125,9 @@ fadn_fict_obj <- data_4FADN2Footprint(fadn_fict)
 #> ~~~ Parsing crop data ~~~
 #> Make sure that your area variables are in hectare and your production variables are in tonnes.
 #> Only variables for these crop codes are considered: CYNG, CWINEPGI, CWINEPDO, CWINEOTH, CWHTD, CWHTC, CWDED, CVEGUG, CVEGOTH, CVEGOF, CVEGMG, CUNUSEDLND, CTOMAT, CTOBAC, CSUGCN, CSUGBTTOP, CSUGBT, CSTRBER, CSTNFRUT, CSOYA, CSNFL, CRYE, CRICE, CRG, CRENTOUTLND, CRAPE, CRAISIN, CPOTST, CPOTOTH, CPOTD, CPOT, CPMFRUT, CPERMUG, CPEAR, CPEACH, CPEA, COWSHROT, COWCHRST, COTH, CORANG, CONION, COLVOIL, COLVFR, COLVBY, COLV, COAT, CNUT, CNURS, CMZ, CMUSH, CMELON, CMEDIC, CLTUCE, CLNTL, CLNDREADSOW, CLNDOTH, CLMON, CLINSED, CLEG, CKGAR, CHOP, CHEMP, CGRSXRG, CGRSTMP, CGRSNOUSESUB, CGRPWINPGI, CGRPWINPDO, CGRPWINOTH, CGRPTAB, CGRLC, CFRUTTRPL, CFRUTTMP, CFODRTBR, CFODOTH, CFODMZ, CFLWUG, CFLWOUT, CFLWCUT, CFLWB, CFLW, CFLNDSUB, CFLNDNOSUB, CFLND, CFLAX, CFIBOTH, CCRT, CCRPPROTOTH, CCRPPERMOTH, CCRPOILOTH, CCRPINDOTH, CCRNSWT, CCOTN, CCITRSML, CCITROTH, CCITRFRUT, CCFL, CCEROTH, CBRL, CBERRY, CARAOTH, CARALNDSED, CAPL
-#> 
-#> We keep only arable and grass land use types (see`data_extra$crops`). We remove other land uses, fallows and rented land (0% of initial crop x farm x year observations) and store them in `object@traceability$other_land_use`
-#> 
-#> We remove 2 observations (66.67% of initial crop x farm x year observations) that had no area nor production. We store them in `object@traceability$removed_crops`.
-#> 
-#> ~~~ Parsing herd data ~~~
-#> Make sure that your livestock variables are in the same units as those described in the dictionary (i.e., either livestock unit or number of animals).
-#> Only variables for these livestock codes are considered: LSOWBRE, LSHEPOTH, LRABOTH, LRABBRE, LPLTROTH, LPLTRBROYL, LPIGOTH, LPIGLET, LPIGFAT, LHENSLAY, LHEIFFAT, LHEIFBRE, LGOATOTH, LGOATBRE, LEWEBRE, LEQD, LCOWOTH, LCOWDAIR, LBOV2, LBOV1_2M, LBOV1_2F, LBOV1
-#> 
-#> ~~~ Parsing input data ~~~
-#> Make sure that your input variables are in the same units as those described in the dictionary (i.e., euros or tonnes).
-#> Only these input variables are considered: IGRFEDCNCTRPUR_V, IGRFEDCRSPUR_V, INUSE_Q, IPROT_V, IFULS_V (see dictionnary)
-#> 
-#> ~~~ Parsing output data ~~~
-#> Production variables must use dictionary units (EUR or tonnes).
-#> Animal products considered: PWOOL, PMLKSHEP, PMLKGOAT, PMLKCOW, PMLKBUF, PHONEY, PEGGH, PEGGC
-#> Crop production and slaughtered animals are included.
-#> 
-#> ~~~ Building FADN2Footprint object ~~~
-#> Data for 1 farms have been gathered into a FADN2Footprint object.
+#> Error in dplyr::rename((function(df) {    if ("NUTS2" %in% colnames(df)) {        dplyr::left_join(df, ref_yields_nuts2, by = c(NUTS2 = "region",             .forage_year = "year", "forage_type"))    }    else {        dplyr::mutate(df, forage_yield = NA_real_)    }})(dplyr::rename((function(df) {    if ("NUTS3" %in% colnames(df)) {        dplyr::left_join(df, ref_yields_nuts3, by = c(NUTS3 = "region",             .forage_year = "year", "forage_type"))    }    else {        dplyr::mutate(df, forage_yield = NA_real_)    }})((function(df) {    if ("YEAR" %in% colnames(df)) {        dplyr::mutate(df, .forage_year = as.integer(as.character(YEAR)))    }    else {        dplyr::mutate(df, .forage_year = NA_integer_)    }})(dplyr::left_join(dplyr::left_join(crop_df1, forage_crop_mapping,     by = "FADN_code_letter"), dplyr::mutate(dplyr::select(farm_data,     dplyr::all_of(id_cols), dplyr::matches("NUTS")), dplyr::across(dplyr::matches("NUTS"),     as.character)), by = id_cols))), forage_yield_nuts3 = forage_yield)),     forage_yield_nuts2 = forage_yield): Names must be unique.
+#> ✖ These names are duplicated:
+#>   * "forage_yield_nuts2" at locations 31 and 35.
 f_pseudoherd_cattle(object = fadn_fict_obj)
-#> $rearing_param
-#>           ID YEAR COUNTRY rt_LCOWDAIR rt_LCOWOTH  rt_LBOV2 rt_LHEIFFAT
-#> 1 FARM_00002 2017     BEL       3.675   2.541702 0.5593854   0.8518519
-#>   rt_LBOV1_2M rt_LHEIFBRE rt_LBOV1_2F rt_LBOV1 t_1st_calve_heiffers
-#> 1        0.25   0.7970588           1 0.978407              2.41285
-#>   offspring_cows rt_LBOV1_2F_fattening rt_LBOV1_2F_breeders t_1st_calve
-#> 1      0.8291874                     1                    1    2.410801
-#>   offspring_b rt_LBOV1_2F_fattening_rearing rt_LBOV1_2F_fattening_slaughter
-#> 1   0.4806202                     0.9721669                               1
-#>   rt_LBOV1_2M_rearing rt_LBOV1_2M_slaughter rt_LBOV1_rearing rt_LBOV1_slaughter
-#> 1                0.05             0.6785714         0.978407          0.6596154
-#> 
-#> $pseudoherd
-#> # A tibble: 6 × 12
-#>   ID         YEAR  COUNTRY FADN_code_letter    Qobs Qobs_milk Qobs_meat species
-#>   <chr>      <chr> <chr>   <chr>              <dbl>     <dbl>     <dbl> <chr>  
-#> 1 FARM_00002 2017  BEL     LBOV1_2F           0.748         0      0.75 cattle 
-#> 2 FARM_00002 2017  BEL     LBOV1              1.39          0      1.39 cattle 
-#> 3 FARM_00002 2017  BEL     LBOV2              0.802        NA      0.8  cattle 
-#> 4 FARM_00002 2017  BEL     LBOV1_rearing      1.39          0      1.39 cattle 
-#> 5 FARM_00002 2017  BEL     LBOV1_2F_breeders NA            NA     NA    cattle 
-#> 6 FARM_00002 2017  BEL     LCOWOTH           NA            NA     NA    cattle 
-#> # ℹ 4 more variables: Qobs_eggs <dbl>, Qeq_milk <dbl>, Q_max <chr>,
-#> #   Qeq_meat <dbl>
-#> 
+#> Error: object 'fadn_fict_obj' not found
 ```

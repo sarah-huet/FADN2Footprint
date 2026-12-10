@@ -64,39 +64,9 @@ fadn_fict_obj <- data_4FADN2Footprint(fadn_fict)
 #> ~~~ Parsing crop data ~~~
 #> Make sure that your area variables are in hectare and your production variables are in tonnes.
 #> Only variables for these crop codes are considered: CYNG, CWINEPGI, CWINEPDO, CWINEOTH, CWHTD, CWHTC, CWDED, CVEGUG, CVEGOTH, CVEGOF, CVEGMG, CUNUSEDLND, CTOMAT, CTOBAC, CSUGCN, CSUGBTTOP, CSUGBT, CSTRBER, CSTNFRUT, CSOYA, CSNFL, CRYE, CRICE, CRG, CRENTOUTLND, CRAPE, CRAISIN, CPOTST, CPOTOTH, CPOTD, CPOT, CPMFRUT, CPERMUG, CPEAR, CPEACH, CPEA, COWSHROT, COWCHRST, COTH, CORANG, CONION, COLVOIL, COLVFR, COLVBY, COLV, COAT, CNUT, CNURS, CMZ, CMUSH, CMELON, CMEDIC, CLTUCE, CLNTL, CLNDREADSOW, CLNDOTH, CLMON, CLINSED, CLEG, CKGAR, CHOP, CHEMP, CGRSXRG, CGRSTMP, CGRSNOUSESUB, CGRPWINPGI, CGRPWINPDO, CGRPWINOTH, CGRPTAB, CGRLC, CFRUTTRPL, CFRUTTMP, CFODRTBR, CFODOTH, CFODMZ, CFLWUG, CFLWOUT, CFLWCUT, CFLWB, CFLW, CFLNDSUB, CFLNDNOSUB, CFLND, CFLAX, CFIBOTH, CCRT, CCRPPROTOTH, CCRPPERMOTH, CCRPOILOTH, CCRPINDOTH, CCRNSWT, CCOTN, CCITRSML, CCITROTH, CCITRFRUT, CCFL, CCEROTH, CBRL, CBERRY, CARAOTH, CARALNDSED, CAPL
-#> 
-#> We keep only arable and grass land use types (see`data_extra$crops`). We remove other land uses, fallows and rented land (0% of initial crop x farm x year observations) and store them in `object@traceability$other_land_use`
-#> 
-#> We remove 2 observations (66.67% of initial crop x farm x year observations) that had no area nor production. We store them in `object@traceability$removed_crops`.
-#> 
-#> ~~~ Parsing herd data ~~~
-#> Make sure that your livestock variables are in the same units as those described in the dictionary (i.e., either livestock unit or number of animals).
-#> Only variables for these livestock codes are considered: LSOWBRE, LSHEPOTH, LRABOTH, LRABBRE, LPLTROTH, LPLTRBROYL, LPIGOTH, LPIGLET, LPIGFAT, LHENSLAY, LHEIFFAT, LHEIFBRE, LGOATOTH, LGOATBRE, LEWEBRE, LEQD, LCOWOTH, LCOWDAIR, LBOV2, LBOV1_2M, LBOV1_2F, LBOV1
-#> 
-#> ~~~ Parsing input data ~~~
-#> Make sure that your input variables are in the same units as those described in the dictionary (i.e., euros or tonnes).
-#> Only these input variables are considered: IGRFEDCNCTRPUR_V, IGRFEDCRSPUR_V, INUSE_Q, IPROT_V, IFULS_V (see dictionnary)
-#> 
-#> ~~~ Parsing output data ~~~
-#> Production variables must use dictionary units (EUR or tonnes).
-#> Animal products considered: PWOOL, PMLKSHEP, PMLKGOAT, PMLKCOW, PMLKBUF, PHONEY, PEGGH, PEGGC
-#> Crop production and slaughtered animals are included.
-#> 
-#> ~~~ Building FADN2Footprint object ~~~
-#> Data for 1 farms have been gathered into a FADN2Footprint object.
+#> Error in dplyr::rename((function(df) {    if ("NUTS2" %in% colnames(df)) {        dplyr::left_join(df, ref_yields_nuts2, by = c(NUTS2 = "region",             .forage_year = "year", "forage_type"))    }    else {        dplyr::mutate(df, forage_yield = NA_real_)    }})(dplyr::rename((function(df) {    if ("NUTS3" %in% colnames(df)) {        dplyr::left_join(df, ref_yields_nuts3, by = c(NUTS3 = "region",             .forage_year = "year", "forage_type"))    }    else {        dplyr::mutate(df, forage_yield = NA_real_)    }})((function(df) {    if ("YEAR" %in% colnames(df)) {        dplyr::mutate(df, .forage_year = as.integer(as.character(YEAR)))    }    else {        dplyr::mutate(df, .forage_year = NA_integer_)    }})(dplyr::left_join(dplyr::left_join(crop_df1, forage_crop_mapping,     by = "FADN_code_letter"), dplyr::mutate(dplyr::select(farm_data,     dplyr::all_of(id_cols), dplyr::matches("NUTS")), dplyr::across(dplyr::matches("NUTS"),     as.character)), by = id_cols))), forage_yield_nuts3 = forage_yield)),     forage_yield_nuts2 = forage_yield): Names must be unique.
+#> ✖ These names are duplicated:
+#>   * "forage_yield_nuts2" at locations 31 and 35.
 f_herd_rearing_param_swine(object = fadn_fict_obj)
-#>           ID YEAR COUNTRY NA_Qobs NA_ON NA_CN NA_PN NA_SN LPIG_Qobs
-#> 1 FARM_00002 2017     BEL       0     0     0     0     0         0
-#>   LPIGFAT_Qobs LPIGLET_Qobs LPIGOTH_Qobs LSOWBRE_Qobs LPIG_ON LPIGFAT_ON
-#> 1            0            0            0            0       0          0
-#>   LPIGLET_ON LPIGOTH_ON LSOWBRE_ON LPIG_CN LPIGFAT_CN LPIGLET_CN LPIGOTH_CN
-#> 1          0          0          0       0          0          0          0
-#>   LSOWBRE_CN LPIG_PN LPIGFAT_PN LPIGLET_PN LPIGOTH_PN LSOWBRE_PN LPIG_SN
-#> 1          0       0          0          0          0          0       0
-#>   LPIGFAT_SN LPIGLET_SN LPIGOTH_SN LSOWBRE_SN LSOWBRE_Fout LSOWBRE_Fin
-#> 1          0          0          0          0            0           0
-#>   LPIGOTH_Fout LPIGOTH_Fin LPIGFAT_Fout LPIGFAT_Fin LPIGLET_Fout LPIGLET_Fin
-#> 1            0           0            0           0            0           0
-#>   rt_LSOWBRE rt_LPIGOTH rt_LPIGFAT rt_LPIGLET offspring_LSOWBRE NUTS2    SYS02
-#> 1   2.971222          1  0.3570637  0.1930662          18.58003  BE32 86.40525
+#> Error: object 'fadn_fict_obj' not found
 ```

@@ -83,19 +83,18 @@
 #' @importFrom tidyr separate_longer_delim
 
 
-
 f_feed_onfarm <- function(object,
                           overwrite = FALSE,
-                          ...){
+                          ...) {
   if (!inherits(object, "FADN2Footprint")) {
     stop("Input must be a valid 'FADN2Footprint' object.")
   }
   if (!is.null(object@practices$herding$feed$feed_produced) && !overwrite) {
     message("Using cached values stored in object@practices$herding$feed$feed_produced.")
-    return(object@practices$herding$feed$feed_produced)  # use cached value
+    return(object@practices$herding$feed$feed_produced) # use cached value
   }
 
-  id_cols = object@traceability$id_cols
+  id_cols <- object@traceability$id_cols
 
   # Estimate theoretical livestock feed ration and value ---------------------------------------------------------------------------------
   th_feed <- f_feed_theo_ration(object)
@@ -151,25 +150,29 @@ f_feed_onfarm <- function(object,
     dplyr::left_join(
       data_extra$crops |>
         dplyr::select(FADN_code_letter, feed_type),
-      by = 'FADN_code_letter'
+      by = "FADN_code_letter"
     ) |>
     # select
-    dplyr::select(dplyr::all_of(id_cols), FADN_code_letter, prod_t, sales_t,
-                  production_is_dm, yield, feed_type) |>
+    dplyr::select(
+      dplyr::all_of(id_cols), FADN_code_letter, prod_t, sales_t,
+      production_is_dm, yield, feed_type
+    ) |>
     rename(FADN_code_feed = FADN_code_letter)
 
   ## 2. Add theoretical feed ration estimated through f_feed_theo_ration(object) ----
-  feed_produced_qty = th_feed$th_feed_ration |>
-    dplyr::select(dplyr::all_of(id_cols),
-                  FADN_code_letter, Qobs, Sailley_livestock,
-                  Sailley_feed, th_DMI_t_livcat_y)|>
+  feed_produced_qty <- th_feed$th_feed_ration |>
+    dplyr::select(
+      dplyr::all_of(id_cols),
+      FADN_code_letter, Qobs, Sailley_livestock,
+      Sailley_feed, th_DMI_t_livcat_y
+    ) |>
     # Add FADN-to-Sailley name match
     dplyr::left_join(
       data_extra$Sailley_2021_feed_flows |>
         dplyr::filter(feed_produced_onfarm == TRUE) |>
         dplyr::select(Sailley_feed, FADN_code_feed) |>
-        tidyr::separate_longer_delim(FADN_code_feed,";"),
-      by = 'Sailley_feed',
+        tidyr::separate_longer_delim(FADN_code_feed, ";"),
+      by = "Sailley_feed",
       relationship = "many-to-many"
     ) |>
     # Add on farm feed production
@@ -178,7 +181,7 @@ f_feed_onfarm <- function(object,
       by = c(id_cols, "FADN_code_feed")
     ) |>
     # 3. Estimate share of produced feed for each livestock category ----
-  ## sum theoretical ration for each feed category
+    ## sum theoretical ration for each feed category
     dplyr::mutate(
       sum_th_DMI_t_livcat_y = sum(th_DMI_t_livcat_y, na.rm = T),
       .by = c(dplyr::all_of(id_cols), FADN_code_feed, feed_type)
@@ -196,12 +199,12 @@ f_feed_onfarm <- function(object,
   ## average GE, DM, CP and ash
   Sailley_crop_qlty <- data_extra$Sailley_2021_feed_flows |>
     dplyr::select(Sailley_feed, feed_tables, NZ_feed_DE) |>
-    tidyr::separate_longer_delim(feed_tables,";") |>
-    tidyr::separate_longer_delim(NZ_feed_DE,";") |>
+    tidyr::separate_longer_delim(feed_tables, ";") |>
+    tidyr::separate_longer_delim(NZ_feed_DE, ";") |>
     # add feed nutritional values
     dplyr::left_join(
       data_extra$feed_table_all_as_fed,
-      by = c('feed_tables')
+      by = c("feed_tables")
     ) |>
     # add feed digestibility
     dplyr::left_join(
@@ -217,17 +220,28 @@ f_feed_onfarm <- function(object,
       Ash_pc = mean(`Ash %`, na.rm = T),
       DE_pc = mean(Dry_Matter_Digestibility_pct, na.rm = T),
       .by = "Sailley_feed"
+    ) |>
+    # the grazed fresh grass is a third of the value estimated from dehydrated grass
+    ## Manzocchi, E. et al. Feeding cows with hay, silage, or fresh herbage on pasture or indoors affects sensory properties and chemical composition of milk and cheese. Journal of Dairy Science 104, 5285–5302 (2021).
+    dplyr::mutate(
+      GE_MJ_kg = dplyr::if_else(Sailley_feed == "Herbe_paturee", GE_MJ_kg / 3, GE_MJ_kg),
+      GE_kcal_kg = dplyr::if_else(Sailley_feed == "Herbe_paturee", GE_kcal_kg / 3, GE_kcal_kg),
+      DM_pc = dplyr::if_else(Sailley_feed == "Herbe_paturee", DM_pc / 3, DM_pc),
+      CP_pc = dplyr::if_else(Sailley_feed == "Herbe_paturee", CP_pc / 3, CP_pc),
+      Ash_pc = dplyr::if_else(Sailley_feed == "Herbe_paturee", Ash_pc / 3, Ash_pc)
     )
 
   ## Total GE, DM, CP, and DE
   feed_produced_qlty <- feed_produced_qty |>
-    dplyr::select(all_of(id_cols),
-                  FADN_code_letter,FADN_code_feed,feed_type,Sailley_feed,
-                  prod_t, sales_t, production_is_dm, feed_share, yield) |>
+    dplyr::select(
+      all_of(id_cols),
+      FADN_code_letter, FADN_code_feed, feed_type, Sailley_feed,
+      prod_t, sales_t, production_is_dm, feed_share, yield
+    ) |>
     # add average feed quality
     dplyr::left_join(
       Sailley_crop_qlty,
-      by = c('Sailley_feed')
+      by = c("Sailley_feed")
     ) |>
     # convert
     dplyr::mutate(
@@ -236,8 +250,8 @@ f_feed_onfarm <- function(object,
           dplyr::coalesce(sales_t, 0)
       ) * feed_share,
       DM_t_livcat = feed_prod_t_livcat * (DM_pc / 100),
-      GE_MJ_livcat = feed_prod_t_livcat*10^3 * GE_MJ_kg,
-      GE_kcal_livcat = feed_prod_t_livcat*10^3 * GE_kcal_kg,
+      GE_MJ_livcat = feed_prod_t_livcat * 10^3 * GE_MJ_kg,
+      GE_kcal_livcat = feed_prod_t_livcat * 10^3 * GE_kcal_kg,
       CP_t_livcat = feed_prod_t_livcat * (CP_pc / 100),
       Ash_t_livcat = feed_prod_t_livcat * (Ash_pc / 100)
     )
@@ -255,13 +269,13 @@ f_feed_onfarm <- function(object,
 
   # Output ---------------------------------------------------------------------
   feed_produced <- feed_produced_qlty |>
-    dplyr::select(all_of(id_cols),
-                  FADN_code_letter,
-                  FADN_code_feed, feed_type, Sailley_feed,
-                  yield, DM_t_livcat, GE_MJ_livcat, GE_kcal_livcat, CP_t_livcat, Ash_t_livcat, DE_pc) |>
-    dplyr::filter(DM_t_livcat >0)
+    dplyr::select(
+      all_of(id_cols),
+      FADN_code_letter,
+      FADN_code_feed, feed_type, Sailley_feed,
+      yield, DM_t_livcat, GE_MJ_livcat, GE_kcal_livcat, CP_t_livcat, Ash_t_livcat, DE_pc
+    ) |>
+    dplyr::filter(DM_t_livcat > 0)
 
   return(feed_produced)
-
 }
-

@@ -538,8 +538,9 @@
       # default forage yield
       default_forage_yield = ifelse(
         !is.na(forage_type) &
-          !is.na(forage_reference_yield) &
-          (!is.finite(yield) | yield == 0),
+          !is.na(forage_reference_yield)
+        #& (!is.finite(yield) | yield == 0)
+        ,
         TRUE,
         FALSE
       ),
@@ -558,8 +559,9 @@
      # default forage production
       default_forage_prod = ifelse(
         !is.na(forage_type) &
-          !is.na(forage_reference_yield) &
-          (!is.finite(prod_t) | prod_t == 0),
+          !is.na(forage_reference_yield)
+        #& (!is.finite(prod_t) | prod_t == 0)
+        ,
         TRUE,
         FALSE
       ),

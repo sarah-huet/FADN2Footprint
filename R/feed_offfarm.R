@@ -264,6 +264,15 @@ f_feed_offfarm <- function(object, overwrite = FALSE) {
       Ash_pc = mean(`Ash %`, na.rm = T),
       DE_pc = mean(Dry_Matter_Digestibility_pct, na.rm = T),
       .by = "Sailley_feed"
+    ) |>
+    # the grazed fresh grass is a third of the value estimated from dehydrated grass
+    ## Manzocchi, E. et al. Feeding cows with hay, silage, or fresh herbage on pasture or indoors affects sensory properties and chemical composition of milk and cheese. Journal of Dairy Science 104, 5285–5302 (2021).
+    dplyr::mutate(
+      GE_MJ_kg = dplyr::if_else(Sailley_feed == "Herbe_paturee", GE_MJ_kg / 3, GE_MJ_kg),
+      GE_kcal_kg = dplyr::if_else(Sailley_feed == "Herbe_paturee", GE_kcal_kg / 3, GE_kcal_kg),
+      DM_pc = dplyr::if_else(Sailley_feed == "Herbe_paturee", DM_pc / 3, DM_pc),
+      CP_pc = dplyr::if_else(Sailley_feed == "Herbe_paturee", CP_pc / 3, CP_pc),
+      Ash_pc = dplyr::if_else(Sailley_feed == "Herbe_paturee", Ash_pc / 3, Ash_pc)
     )
 
   ## Total GE, DM & CP

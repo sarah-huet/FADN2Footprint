@@ -9,7 +9,7 @@
 #'   - feed_value: reference feed price information (see th_feed_value)
 #'   - th_feed_ration: the theoretical ration of each farm herd (for each crop, in total ton of dry matter per year and in ton of dry matter per livestock unit per year)
 #'   - th_feed_value: the theoretical feed value per crop and feed type
-#' 
+#'
 #' @examples
 #' data("mock_data", package = "FADN2Footprint")
 #' fadn_fict <- mock_data$fadn_fict[
@@ -39,6 +39,7 @@ f_feed_theo_ration <- function(object){
   ## assign average ratio by livestock code
   AROPAJ_ref_ration <- data_extra$livestock |>
     dplyr::select(FADN_code_letter,AROPAJ) |>
+     dplyr::filter(!is.na(AROPAJ)) |>
     tidyr::separate_longer_delim(AROPAJ,"|") |>
     # add AROPAJ values in ton of Dry Matter per livestock unit per year
     dplyr::left_join(AROPAJ,

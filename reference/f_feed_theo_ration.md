@@ -100,45 +100,29 @@ fadn_fict_obj = data_4FADN2Footprint(fadn_fict)
 f_feed_theo_ration(object = fadn_fict_obj)
 #> $AROPAJ_ref_ration
 #>    FADN_code_letter AROPAJ_DMI_t_LU_y
-#> 1          LANIMOTH               NaN
-#> 2       LANIMOTH868               NaN
-#> 3          LBEERABB               NaN
-#> 4             LBEES               NaN
-#> 5              LBOV               NaN
-#> 6           LBOV0_X               NaN
-#> 7             LBOV1         1.4268049
-#> 8          LBOV1_2F         3.0662901
-#> 9          LBOV1_2M         4.2733192
-#> 10            LBOV2         5.6201780
-#> 11        LBOVFAT_X               NaN
-#> 12      LBUFDAIRPRS               NaN
-#> 13         LCALVS_X               NaN
-#> 14    LCOWBUFDAIR_X               NaN
-#> 15        LCOWCUL_X               NaN
-#> 16         LCOWDAIR         7.3547759
-#> 17          LCOWOTH         5.7220279
-#> 18             LEQD         4.5000000
-#> 19          LEWEBRE         0.8043608
-#> 20         LGOATBRE         1.1380062
-#> 21       LGOATBREED         1.1380062
-#> 22         LGOATOTH         1.1380062
-#> 23         LGRPANIM               NaN
-#> 24         LHEIFBRE         4.9046383
-#> 25         LHEIFFAT         4.1563906
-#> 26         LHENSLAY         3.5731730
-#> 27             LPIG               NaN
-#> 28          LPIGFAT         1.1010489
-#> 29          LPIGLET         1.1010489
-#> 30          LPIGOTH         1.1010489
-#> 31            LPLTR               NaN
-#> 32       LPLTRBROYL         3.5731730
-#> 33         LPLTROTH         3.5731730
-#> 34          LRABBRE         3.5731730
-#> 35          LRABOTH         3.5731730
-#> 36        LSHEEPEWE               NaN
-#> 37         LSHEPOTH         0.8043608
-#> 38          LSOWBRE         1.1010489
-#> 39         LTOTANIM               NaN
+#> 1             LBOV1         1.4268049
+#> 2          LBOV1_2F         3.0662901
+#> 3          LBOV1_2M         4.2733192
+#> 4             LBOV2         5.6201780
+#> 5          LCOWDAIR         7.3547759
+#> 6           LCOWOTH         5.7220279
+#> 7              LEQD         4.5000000
+#> 8           LEWEBRE         0.8043608
+#> 9          LGOATBRE         1.1380062
+#> 10       LGOATBREED         1.1380062
+#> 11         LGOATOTH         1.1380062
+#> 12         LHEIFBRE         4.9046383
+#> 13         LHEIFFAT         4.1563906
+#> 14         LHENSLAY         3.5731730
+#> 15          LPIGFAT         1.1010489
+#> 16          LPIGLET         1.1010489
+#> 17          LPIGOTH         1.1010489
+#> 18       LPLTRBROYL         3.5731730
+#> 19         LPLTROTH         3.5731730
+#> 20          LRABBRE         3.5731730
+#> 21          LRABOTH         3.5731730
+#> 22         LSHEPOTH         0.8043608
+#> 23          LSOWBRE         1.1010489
 #> 
 #> $Sailley_ref_feed_allocation
 #> # A tibble: 210 × 11

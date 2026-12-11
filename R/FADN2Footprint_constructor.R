@@ -166,12 +166,17 @@ data_4FADN2Footprint <- function(df,
                                )
   )
   # keep columns needed for the package
-  columns_with_zeros <- setdiff(
+  if ("var_user" %in% names(var_dict)){
+       columns_with_zeros <- setdiff(
     columns_with_zeros,
     var_dict |>
       dplyr::filter(!is.na(needed_in_FADN2Footprint) & !is.na(var_user)) |>
       tidyr::separate_longer_delim(var_user,";") |>
       dplyr::pull(var_user))
+  } else {
+            var_dict["var_user"] <- var_dict$var_common
+       }
+
   columns_with_zeros <- setdiff(
     columns_with_zeros,
     var_dict |>

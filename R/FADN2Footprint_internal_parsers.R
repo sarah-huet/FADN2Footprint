@@ -121,7 +121,7 @@
       # SE025	Total Utilised Agricultural Area	in ha	STANDARD RESULTS
       dplyr::matches("SE025"),
       # Total area under glass
-      #dplyr::matches("CTOTUG"),
+      # dplyr::matches("CTOTUG"),
       # Farm certification
       # Note: PDO variable excluded due to poor registration (e.g., missing in FR 2016-2018)
       "ORGANIC"
@@ -164,7 +164,7 @@
       by = best_match_col
     )
 
-  #message("\n", paste0(dict_FADN |> filter(var_common %in% colnames(farm_data)) |> pull(DESCRIPTION), collapse = ", "))
+  # message("\n", paste0(dict_FADN |> filter(var_common %in% colnames(farm_data)) |> pull(DESCRIPTION), collapse = ", "))
   message("Farm-level variables kept in object:")
   print(
     dict_FADN |>
@@ -419,9 +419,10 @@
     ) |>
     dplyr::mutate(
       # Calculate raw yield (tonnes / ha)
-      yield = ifelse(area_ha >0,
-                     prod_t / area_ha,
-                     NA_real_)
+      yield = ifelse(area_ha > 0,
+        prod_t / area_ha,
+        NA_real_
+      )
     ) |>
     # Clean rows: remove entries with no valid numeric data or missing area
     dplyr::filter(
@@ -451,13 +452,13 @@
   }
 
   forage_crop_mapping <- tibble::tribble(
-    ~FADN_code_letter , ~forage_type       ,
-    "CFODMZ"          , "green_maize"      ,
-    "CLEG"            , "artificial_grass" ,
-    "CFODOTH"         , "artificial_grass" ,
-    "CGRSTMP"         , "temporary_grass"  ,
-    "CGRSXRG"         , "permanent_grass"  ,
-    "CRG"             , "permanent_grass"
+    ~FADN_code_letter, ~forage_type,
+    "CFODMZ", "green_maize",
+    "CLEG", "artificial_grass",
+    "CFODOTH", "artificial_grass",
+    "CGRSTMP", "temporary_grass",
+    "CGRSXRG", "permanent_grass",
+    "CRG", "permanent_grass"
   )
   forage_types <- unique(forage_crop_mapping$forage_type)
 
@@ -481,6 +482,69 @@
 
   ref_yields_nuts3 <- read_forage_yields("NUTS3", "nuts3")
   ref_yields_nuts2 <- read_forage_yields("NUTS2", "nuts2")
+
+  # add fallbacks
+  ref_yields_nuts3 <- ref_yields_nuts3 |>
+    dplyr::mutate(
+      NUTS2 = substr(region, 1, 4), # assuming NUTS2 code is the first 4 characters of NUTS3 code
+      NUTS1 = substr(region, 1, 3), # assuming NUTS1 code is the first 3 characters of NUTS3 code
+      NUTS0 = substr(region, 1, 2) # assuming NUTS0 code is the first 2 characters of NUTS3 code
+    ) |>
+    # compute NUTS upper levels means
+    dplyr::mutate(
+      forage_yield_nuts2 = mean(forage_yield, na.rm = TRUE),
+      .by = c(NUTS2, year, forage_type)
+    ) |>
+    dplyr::mutate(
+      forage_yield_nuts1 = mean(forage_yield, na.rm = TRUE),
+      .by = c(NUTS1, year, forage_type)
+    ) |>
+    dplyr::mutate(
+      forage_yield_nuts0 = mean(forage_yield, na.rm = TRUE),
+      .by = c(NUTS0, year, forage_type)
+    ) |>
+    dplyr::mutate(
+      forage_yield_all = mean(forage_yield, na.rm = TRUE),
+      .by = c(year, forage_type)
+    ) |>
+    # replace NAs in forage_yiled by the lowest NUTS level with a finite value
+    dplyr::mutate(
+      forage_yield = dplyr::coalesce(
+        forage_yield,
+        forage_yield_nuts2,
+        forage_yield_nuts1,
+        forage_yield_nuts0,
+        forage_yield_all
+      )
+    )
+
+  ref_yields_nuts2 <- ref_yields_nuts2 |>
+    dplyr::mutate(
+      NUTS1 = substr(region, 1, 3), # assuming NUTS1 code is the first 3 characters of NUTS3 code
+      NUTS0 = substr(region, 1, 2) # assuming NUTS0 code is the first 2 characters of NUTS3 code
+    ) |>
+    # compute NUTS upper levels means
+    dplyr::mutate(
+      forage_yield_nuts1 = mean(forage_yield, na.rm = TRUE),
+      .by = c(NUTS1, year, forage_type)
+    ) |>
+    dplyr::mutate(
+      forage_yield_nuts0 = mean(forage_yield, na.rm = TRUE),
+      .by = c(NUTS0, year, forage_type)
+    ) |>
+    dplyr::mutate(
+      forage_yield_all = mean(forage_yield, na.rm = TRUE),
+      .by = c(year, forage_type)
+    ) |>
+    # replace NAs in forage_yiled by the lowest NUTS level with a finite value
+    dplyr::mutate(
+      forage_yield = dplyr::coalesce(
+        forage_yield,
+        forage_yield_nuts1,
+        forage_yield_nuts0,
+        forage_yield_all
+      )
+    )
 
   # 5. Impute Forage Yields -------------------------------------------------
   final_df0 <- crop_df1 |>
@@ -551,11 +615,11 @@
       # add threshold for aberrant yields
       yield_ratio = yield / forage_reference_yield,
       yield = ifelse(
-           yield_ratio <0.3 | yield_ratio > 3,
-           forage_reference_yield,
-           yield
+        yield_ratio < 0.3 | yield_ratio > 3,
+        forage_reference_yield,
+        yield
       ),
-     # default forage production
+      # default forage production
       default_forage_prod = ifelse(
         !is.na(forage_type) &
           !is.na(forage_reference_yield) &
@@ -585,7 +649,7 @@
     # Attach average FADN yields by crop and NUTS2
     dplyr::left_join(
       FADN_averages$crop_yields,
-      by = c('FADN_code_letter', 'NUTS2')
+      by = c("FADN_code_letter", "NUTS2")
     ) |>
     dplyr::mutate(
       # Impute Yield: Keep existing yield, otherwise use average yield
@@ -610,12 +674,12 @@
           (area_ha * yield) < sales_t ~ TRUE,
         .default = FALSE
       ),
-      #prod_t = dplyr::coalesce(prod_t, area_ha * yield)
-      #prod_t = dplyr::case_when(
+      # prod_t = dplyr::coalesce(prod_t, area_ha * yield)
+      # prod_t = dplyr::case_when(
       #  (!is.finite(prod_t) | prod_t ==0) ~ area_ha * yield,
       #  .default = prod_t
-      #)
-      #prod_t = ifelse(default_crop_prod, area_ha * yield, prod_t)
+      # )
+      # prod_t = ifelse(default_crop_prod, area_ha * yield, prod_t)
       prod_t = dplyr::case_when(
         default_sales_to_prod ~ sales_t,
         default_crop_prod ~ (area_ha * yield),
@@ -706,7 +770,6 @@
         FADN_code_letter == "CFLWOUT" & is.na(yield) ~ 0,
         FADN_code_letter == "CFLWUG" & is.na(yield) ~ 0,
         FADN_code_letter == "CNURS" & is.na(yield) ~ 0,
-
         FADN_code_letter == "CARALNDSED" & is.na(yield) ~ 0,
         FADN_code_letter == "CFLNDNOSUB" & is.na(yield) ~ 0,
         FADN_code_letter == "CFLNDSUB" & is.na(yield) ~ 0,
@@ -715,7 +778,6 @@
         FADN_code_letter == "COTH" & is.na(yield) ~ 0,
         FADN_code_letter == "CRENTOUTLND" & is.na(yield) ~ 0,
         FADN_code_letter == "CUNUSEDLND" & is.na(yield) ~ 0,
-
         .default = yield
       ),
       prod_t = ifelse(
@@ -965,10 +1027,10 @@
       by = id_cols
     ) |>
     # add average share of SSN and SRN
-    #dplyr::left_join(
+    # dplyr::left_join(
     #  FADN_averages$sales_shares,
     #  by = c('FADN_code_letter', 'NUTS2', 'TF14')
-    #) |>
+    # ) |>
     # add country name
     dplyr::left_join(
       data_extra$country_names |>
@@ -986,7 +1048,7 @@
           share_SRN
         ) |>
         dplyr::mutate(YEAR = as.character(YEAR)),
-      by = c('FADN_code_letter', 'Country_ISO_3166_1_A3', 'YEAR')
+      by = c("FADN_code_letter", "Country_ISO_3166_1_A3", "YEAR")
     ) |>
     ## fallback: average per FADN_code_letter and country
     dplyr::left_join(
@@ -1004,7 +1066,7 @@
           share_SRN_cat_country = mean(share_SRN, na.rm = TRUE),
           .by = c(FADN_code_letter, Country_ISO_3166_1_A3)
         ),
-      by = c('FADN_code_letter', 'Country_ISO_3166_1_A3')
+      by = c("FADN_code_letter", "Country_ISO_3166_1_A3")
     ) |>
     dplyr::mutate(
       share_SSN = dplyr::coalesce(share_SSN, share_SSN_cat_country),
@@ -1027,7 +1089,7 @@
           share_SRN_cat = mean(share_SRN, na.rm = TRUE),
           .by = c(FADN_code_letter)
         ),
-      by = c('FADN_code_letter')
+      by = c("FADN_code_letter")
     ) |>
     dplyr::mutate(
       share_SSN = dplyr::coalesce(share_SSN, share_SSN_cat),
@@ -1036,7 +1098,7 @@
     ) |>
     # version: average NUTS2
     # check if SN = SRN + SSN
-    #dplyr::mutate(
+    # dplyr::mutate(
     #  complete_sales = dplyr::coalesce(SN == (SRN + SSN), FALSE),
     #  SSN = ifelse(complete_sales,
     #               dplyr::coalesce(SSN, 0),
@@ -1050,10 +1112,10 @@
     #  SRV = ifelse(complete_sales,
     #               dplyr::coalesce(SRV, 0),
     #               SV * share_SRN)
-    #) #|>
+    # ) #|>
     # version: average COUNTRY x YEAR x type of farming
     # check if SN = SRN + SSN
-    #dplyr::mutate(
+    # dplyr::mutate(
     #  complete_sales = dplyr::coalesce(SN == (SRN + SSN), FALSE),
     #  SSN = ifelse(complete_sales,
     #               dplyr::coalesce(SSN, 0),
@@ -1067,7 +1129,7 @@
     #  SRV = ifelse(complete_sales,
     #               dplyr::coalesce(SRV, 0),
     #               SV * share_SRN)
-    #) #|>
+    # ) #|>
     dplyr::mutate(
       complete_sales = dplyr::coalesce(
         dplyr::coalesce(SN, 0) ==
@@ -1088,12 +1150,12 @@
       )
     ) #|>
   # version: default SSN
-  #dplyr::mutate(
+  # dplyr::mutate(
   #  SSN = dplyr::coalesce(SSN, SN), # If SSN missing, take SN
   #  SSV = dplyr::coalesce(SSV, SV), # If SSV missing, take SV
   #  SRN = dplyr::coalesce(SRN, 0),  # If SRN missing, assume 0
   #  SRV = dplyr::coalesce(SRV, 0)   # If SRV missing, assume 0
-  #)
+  # )
 
   return(final_data)
 }
@@ -1731,12 +1793,12 @@
   # Animals sold for slaughter
   output_herd_meat <- herd_data |>
     # add country iso names
-    #dplyr::left_join(
+    # dplyr::left_join(
     #  data_extra$country_names |>
     #    dplyr::select(COUNTRY = country_FADN,
     #                  Country_ISO_3166_1_A3),
     #  by = 'COUNTRY'
-    #) |>
+    # ) |>
     # add animal live weights (kg head-1); missing country-years fall back to
     # the country mean across years, then to the FADN category mean
     h_unfccc_fallback(

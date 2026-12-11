@@ -112,18 +112,11 @@
 #' @name dict_FADN
 "dict_FADN"
 
-
 library(readxl)
-library(dplyr)
+dict_FADN <- read_excel("C:/Users/srhuet/OneDrive/Research/GitHub/FADN2Footprint/inst/ext_data/dict_FADN_2026.xlsx",
+                             sheet = "dict_FADN")
 
-# Path to your Excel file
-file_path <- "inst/ext_data/dict_FADN_2026.xlsx"
-
-# Read with all columns as text
-dict_FADN <- readxl::read_excel(
-  file_path,
-  sheet = "dict_FADN"
-)
+#View(dict_FADN_2026)
 
 # export data
 usethis::use_data(dict_FADN, overwrite = T)

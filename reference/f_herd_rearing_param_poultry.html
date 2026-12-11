@@ -108,11 +108,41 @@ f_herd_rearing_param_poultry Estimate off-farm animals of the poultry herd"></he
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing crop data ~~~</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your area variables are in hectare and your production variables are in tonnes.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Only variables for these crop codes are considered: CYNG, CWINEPGI, CWINEPDO, CWINEOTH, CWHTD, CWHTC, CWDED, CVEGUG, CVEGOTH, CVEGOF, CVEGMG, CUNUSEDLND, CTOMAT, CTOBAC, CSUGCN, CSUGBTTOP, CSUGBT, CSTRBER, CSTNFRUT, CSOYA, CSNFL, CRYE, CRICE, CRG, CRENTOUTLND, CRAPE, CRAISIN, CPOTST, CPOTOTH, CPOTD, CPOT, CPMFRUT, CPERMUG, CPEAR, CPEACH, CPEA, COWSHROT, COWCHRST, COTH, CORANG, CONION, COLVOIL, COLVFR, COLVBY, COLV, COAT, CNUT, CNURS, CMZ, CMUSH, CMELON, CMEDIC, CLTUCE, CLNTL, CLNDREADSOW, CLNDOTH, CLMON, CLINSED, CLEG, CKGAR, CHOP, CHEMP, CGRSXRG, CGRSTMP, CGRSNOUSESUB, CGRPWINPGI, CGRPWINPDO, CGRPWINOTH, CGRPTAB, CGRLC, CFRUTTRPL, CFRUTTMP, CFODRTBR, CFODOTH, CFODMZ, CFLWUG, CFLWOUT, CFLWCUT, CFLWB, CFLW, CFLNDSUB, CFLNDNOSUB, CFLND, CFLAX, CFIBOTH, CCRT, CCRPPROTOTH, CCRPPERMOTH, CCRPOILOTH, CCRPINDOTH, CCRNSWT, CCOTN, CCITRSML, CCITROTH, CCITRFRUT, CCFL, CCEROTH, CBRL, CBERRY, CARAOTH, CARALNDSED, CAPL</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in dplyr::rename((function(df) {    if ("NUTS2" %in% colnames(df)) {        dplyr::left_join(df, ref_yields_nuts2, by = c(NUTS2 = "region",             .forage_year = "year", "forage_type"))    }    else {        dplyr::mutate(df, forage_yield = NA_real_)    }})(dplyr::rename((function(df) {    if ("NUTS3" %in% colnames(df)) {        dplyr::left_join(df, ref_yields_nuts3, by = c(NUTS3 = "region",             .forage_year = "year", "forage_type"))    }    else {        dplyr::mutate(df, forage_yield = NA_real_)    }})((function(df) {    if ("YEAR" %in% colnames(df)) {        dplyr::mutate(df, .forage_year = as.integer(as.character(YEAR)))    }    else {        dplyr::mutate(df, .forage_year = NA_integer_)    }})(dplyr::left_join(dplyr::left_join(crop_df1, forage_crop_mapping,     by = "FADN_code_letter"), dplyr::mutate(dplyr::select(farm_data,     dplyr::all_of(id_cols), dplyr::matches("NUTS")), dplyr::across(dplyr::matches("NUTS"),     as.character)), by = id_cols))), forage_yield_nuts3 = forage_yield)),     forage_yield_nuts2 = forage_yield):</span> Names must be unique.</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> These names are duplicated:</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span>   * "forage_yield_nuts2" at locations 31 and 35.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> We keep only arable and grass land use types (see`data_extra$crops`). We remove other land uses, fallows and rented land (0% of initial crop x farm x year observations) and store them in `object@traceability$other_land_use`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> We remove 2 observations (66.67% of initial crop x farm x year observations) that had no area nor production. We store them in `object@traceability$removed_crops`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing herd data ~~~</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your livestock variables are in the same units as those described in the dictionary (i.e., either livestock unit or number of animals).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Only variables for these livestock codes are considered: LSOWBRE, LSHEPOTH, LRABOTH, LRABBRE, LPLTROTH, LPLTRBROYL, LPIGOTH, LPIGLET, LPIGFAT, LHENSLAY, LHEIFFAT, LHEIFBRE, LGOATOTH, LGOATBRE, LEWEBRE, LEQD, LCOWOTH, LCOWDAIR, LBOV2, LBOV1_2M, LBOV1_2F, LBOV1</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing input data ~~~</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Make sure that your input variables are in the same units as those described in the dictionary (i.e., euros or tonnes).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Only these input variables are considered: IGRFEDCNCTRPUR_V, IGRFEDCRSPUR_V, INUSE_Q, IPROT_V, IFULS_V (see dictionnary)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Parsing output data ~~~</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Production variables must use dictionary units (EUR or tonnes).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Animal products considered: PWOOL, PMLKSHEP, PMLKGOAT, PMLKCOW, PMLKBUF, PHONEY, PEGGH, PEGGC</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Crop production and slaughtered animals are included.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ~~~ Building FADN2Footprint object ~~~</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Data for 1 farms have been gathered into a FADN2Footprint object.</span>
 <span class="r-in"><span><span class="fu">f_herd_rearing_param_poultry</span><span class="op">(</span>object <span class="op">=</span> <span class="va">fadn_fict_obj</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'fadn_fict_obj' not found</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           ID YEAR COUNTRY NA_Qobs NA_ON NA_CN NA_PN NA_SN LHENSLAY_Qobs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 FARM_00002 2017     BEL       0     0     0     0     0             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   LPLTR_Qobs LPLTRBROYL_Qobs LPLTROTH_Qobs LHENSLAY_ON LPLTR_ON LPLTRBROYL_ON</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          0               0             0           0        0             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   LPLTROTH_ON LHENSLAY_CN LPLTR_CN LPLTRBROYL_CN LPLTROTH_CN LHENSLAY_PN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           0           0        0             0           0           0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   LPLTR_PN LPLTRBROYL_PN LPLTROTH_PN LHENSLAY_SN LPLTR_SN LPLTRBROYL_SN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        0             0           0           0        0             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   LPLTROTH_SN LHENSLAY_Fout LHENSLAY_Fin LPLTRBROYL_Fout LPLTRBROYL_Fin</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           0             0            0               0              0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   LPLTROTH_Fout LPLTROTH_Fin rt_LHENSLAY rt_LPLTRBROYL rt_LPLTROTH NUTS2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             0            0    1.987809     0.1706901   0.3584405  BE32</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      SYS02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 86.40525</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

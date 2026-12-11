@@ -159,10 +159,11 @@ f_herd_feed <- function(object,
       )
     )
 
-  ## Winsorize feed intake values to remove extreme outliers
+  ## Winsorize feed produced intake values to remove extreme outliers
   ### We estimate the 99th percentile of the total feed DM intake per animal for each livestock category to identify extreme outliers.
   ### We do not group by country to avoid winsorizing based on country-specific distributions.
   # We winsorize based on the total DM_t_anim variable, which represents the total feed intake per animal
+  ## We do not winsorize feed purchased intake values to keep track of actual purchases
   herd_feed_detail <- herd_feed_detail |>
     # estimate total feed intake per animal to identify extreme outliers
     dplyr::mutate(
@@ -176,7 +177,7 @@ f_herd_feed <- function(object,
     ) |>
     # winsorize values based on the 99th percentile of the total DM intake per animal
     dplyr::mutate(
-      winsorized = ifelse(DM_t_anim_tot > DM_t_anim_q99, TRUE, FALSE),
+      winsorized = ifelse(feed_origin == "feed_produced" & DM_t_anim_tot > DM_t_anim_q99, TRUE, FALSE),
       dplyr::across(
         dplyr::matches("_livcat$|_anim$"),
         ~ ifelse(winsorized, .x * (DM_t_anim_q99 / DM_t_anim_tot), .x),

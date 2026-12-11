@@ -516,7 +516,8 @@
         forage_yield_nuts0,
         forage_yield_all
       )
-    )
+    ) |>
+    dplyr::select(-dplyr::matches("NUTS"))
 
   ref_yields_nuts2 <- ref_yields_nuts2 |>
     dplyr::mutate(
@@ -544,7 +545,8 @@
         forage_yield_nuts0,
         forage_yield_all
       )
-    )
+    ) |>
+    dplyr::select(-dplyr::matches("NUTS"))
 
   # 5. Impute Forage Yields -------------------------------------------------
   final_df0 <- crop_df1 |>
@@ -607,15 +609,17 @@
         TRUE,
         FALSE
       ),
-      yield = ifelse(
-        default_forage_yield,
-        forage_reference_yield,
-        yield
-      ),
       # add threshold for aberrant yields
       yield_ratio = yield / forage_reference_yield,
+      default_forage_yield = ifelse(
+        !is.na(forage_type) &
+          !is.na(forage_reference_yield) &
+          (yield_ratio < 0.3 | yield_ratio > 3),
+        TRUE,
+        default_forage_yield
+      ),
       yield = ifelse(
-        yield_ratio < 0.3 | yield_ratio > 3,
+        default_forage_yield,
         forage_reference_yield,
         yield
       ),
